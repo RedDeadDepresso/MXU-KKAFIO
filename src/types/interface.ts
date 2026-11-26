@@ -18,8 +18,8 @@ export interface ProjectInterface {
   welcome?: string;
   description?: string;
   agent?: AgentConfig | AgentConfig[];
-  controller: ControllerItem[];
-  resource: ResourceItem[];
+  controller?: ControllerItem[];
+  resource?: ResourceItem[];
   /** v2.4.0: 任务分组声明 */
   group?: GroupItem[];
   task: TaskItem[];

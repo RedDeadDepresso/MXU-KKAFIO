@@ -282,7 +282,7 @@ export const useAppStore = create<AppState>()(
       const defaultTasks: SelectedTask[] = [];
       if (pi) {
         // 获取默认控制器名称，用于检查任务兼容性
-        const defaultControllerName = pi.controller[0]?.name;
+        const defaultControllerName = pi.controller?.[0]?.name;
 
         pi.task.forEach((task) => {
           if (!task.default_check) return;
@@ -306,8 +306,8 @@ export const useAppStore = create<AppState>()(
       }
 
       // 默认控制器和资源名称
-      const defaultControllerNameValue = pi?.controller[0]?.name;
-      const defaultResourceNameValue = pi?.resource[0]?.name;
+      const defaultControllerNameValue = pi?.controller?.[0]?.name;
+      const defaultResourceNameValue = pi?.resource?.[0]?.name;
 
       const newInstance: Instance = {
         id,
@@ -1131,8 +1131,8 @@ export const useAppStore = create<AppState>()(
       });
 
       // 恢复选中的控制器和资源状态，同时校验它们在当前 interface 中是否仍然存在
-      const validControllerNames = new Set(pi?.controller.map((c) => c.name) || []);
-      const validResourceNames = new Set(pi?.resource.map((r) => r.name) || []);
+      const validControllerNames = new Set(pi?.controller?.map((c) => c.name) || []);
+      const validResourceNames = new Set(pi?.resource?.map((r) => r.name) || []);
 
       const selectedController: Record<string, string> = {};
       const selectedResource: Record<string, string> = {};

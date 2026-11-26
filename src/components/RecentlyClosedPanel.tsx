@@ -49,7 +49,7 @@ function getControllerLabel(
   resolveI18nText: (text: string | undefined, lang: string) => string,
 ): string {
   if (!controllerName) return '';
-  const controller = projectInterface?.controller.find((c) => c.name === controllerName);
+  const controller = projectInterface?.controller?.find((c) => c.name === controllerName);
   if (!controller) return controllerName;
   return resolveI18nText(controller.label, langKey) || controller.name;
 }
@@ -62,7 +62,7 @@ function getResourceLabel(
   resolveI18nText: (text: string | undefined, lang: string) => string,
 ): string {
   if (!resourceName) return '';
-  const resource = projectInterface?.resource.find((r) => r.name === resourceName);
+  const resource = projectInterface?.resource?.find((r) => r.name === resourceName);
   if (!resource) return resourceName;
   return resolveI18nText(resource.label, langKey) || resource.name;
 }

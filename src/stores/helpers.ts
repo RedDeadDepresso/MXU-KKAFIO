@@ -161,10 +161,10 @@ export const getCurrentControllerAndResource = (
   const instance = state.instances.find((i) => i.id === instanceId);
 
   const controllerName =
-    state.selectedController[instanceId] || instance?.controllerName || pi?.controller[0]?.name;
+    state.selectedController[instanceId] || instance?.controllerName || pi?.controller?.[0]?.name;
 
   const resourceName =
-    state.selectedResource[instanceId] || instance?.resourceName || pi?.resource[0]?.name;
+    state.selectedResource[instanceId] || instance?.resourceName || pi?.resource?.[0]?.name;
 
   return { controllerName, resourceName };
 };

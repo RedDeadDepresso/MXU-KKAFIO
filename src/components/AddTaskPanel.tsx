@@ -198,8 +198,8 @@ export function AddTaskPanel() {
 
   // 获取当前实例选中的控制器和资源
   // 未选择时，使用第一个控制器/资源作为默认值判断兼容性
-  const selectedControllerName = instance?.controllerName || projectInterface?.controller[0]?.name;
-  const selectedResourceName = instance?.resourceName || projectInterface?.resource[0]?.name;
+  const selectedControllerName = instance?.controllerName || projectInterface?.controller?.[0]?.name;
+  const selectedResourceName = instance?.resourceName || projectInterface?.resource?.[0]?.name;
 
   const filteredTasks = useMemo(() => {
     if (!projectInterface) return [];
@@ -237,7 +237,7 @@ export function AddTaskPanel() {
         reasons.push(t('taskItem.incompatibleController'));
         if (task.controller && task.controller.length > 0) {
           const labels = task.controller.map((name) => {
-            const ctrl = projectInterface?.controller.find((c) => c.name === name);
+            const ctrl = projectInterface?.controller?.find((c) => c.name === name);
             return ctrl ? resolveI18nText(ctrl.label, langKey) || ctrl.name : name;
           });
           supportedControllerHint = t('taskItem.supportedControllers', {

@@ -39,11 +39,11 @@ export function ResourceSelector({
   } = useAppStore();
 
   // 未选择控制器时，使用第一个控制器作为默认值判断兼容性
-  const effectiveControllerName = selectedControllerName || projectInterface?.controller[0]?.name;
+  const effectiveControllerName = selectedControllerName || projectInterface?.controller?.[0]?.name;
 
   // 获取当前选中的控制器对象（用于 attach_resource_path）
   const currentController = useMemo(() => {
-    return projectInterface?.controller.find((c) => c.name === effectiveControllerName);
+    return projectInterface?.controller?.find((c) => c.name === effectiveControllerName);
   }, [projectInterface, effectiveControllerName]);
 
   // 检查资源是否与当前控制器兼容

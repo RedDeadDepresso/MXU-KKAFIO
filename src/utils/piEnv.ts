@@ -73,7 +73,7 @@ export function buildPiEnvVars(context: PiEnvContext): Record<string, string> {
     envs.PI_VERSION = projectInterface.version;
   }
 
-  const controller = projectInterface?.controller.find((c) => c.name === controllerName);
+  const controller = projectInterface?.controller?.find((c) => c.name === controllerName);
   if (controller) {
     const resolved = resolveI18nInObject(
       controller as unknown as Record<string, unknown>,
@@ -82,7 +82,7 @@ export function buildPiEnvVars(context: PiEnvContext): Record<string, string> {
     envs.PI_CONTROLLER = JSON.stringify(resolved);
   }
 
-  const resource = projectInterface?.resource.find((r) => r.name === resourceName);
+  const resource = projectInterface?.resource?.find((r) => r.name === resourceName);
   if (resource) {
     const resolved = resolveI18nInObject(
       resource as unknown as Record<string, unknown>,

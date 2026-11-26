@@ -270,7 +270,7 @@ export const generateTaskPipelineOverride = (
 
     // 1. 资源包级选项
     if (resourceName) {
-      const resourceDef = projectInterface.resource.find((r) => r.name === resourceName);
+      const resourceDef = projectInterface.resource?.find((r) => r.name === resourceName);
       if (resourceDef?.option) {
         for (const optionKey of resourceDef.option) {
           collectOptionOverrides(
@@ -287,7 +287,7 @@ export const generateTaskPipelineOverride = (
 
     // 3. 控制器级选项
     if (controllerName) {
-      const controllerDef = projectInterface.controller.find((c) => c.name === controllerName);
+      const controllerDef = projectInterface.controller?.find((c) => c.name === controllerName);
       if (controllerDef?.option) {
         for (const optionKey of controllerDef.option) {
           collectOptionOverrides(

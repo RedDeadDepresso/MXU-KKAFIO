@@ -342,8 +342,8 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
 
   // 检查任务是否与当前控制器/资源兼容
   // 未选择时，使用第一个控制器/资源作为默认值判断兼容性
-  const currentControllerName = instance?.controllerName || projectInterface?.controller[0]?.name;
-  const currentResourceName = instance?.resourceName || projectInterface?.resource[0]?.name;
+  const currentControllerName = instance?.controllerName || projectInterface?.controller?.[0]?.name;
+  const currentResourceName = instance?.resourceName || projectInterface?.resource?.[0]?.name;
   const langKey = getInterfaceLangKey(language);
 
   const isControllerIncompatible = useMemo(() => {
@@ -378,7 +378,7 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
     if (!isControllerIncompatible || !taskDef?.controller || taskDef.controller.length === 0)
       return '';
     const labels = taskDef.controller.map((name) => {
-      const ctrl = projectInterface?.controller.find((c) => c.name === name);
+      const ctrl = projectInterface?.controller?.find((c) => c.name === name);
       return ctrl ? resolveI18nText(ctrl.label, langKey) || ctrl.name : name;
     });
     return t('taskItem.supportedControllers', { controllers: labels.join(', ') });

@@ -55,9 +55,9 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
   const currentControllerName =
     selectedController[instanceId] ||
     instance?.controllerName ||
-    projectInterface?.controller[0]?.name;
+    projectInterface?.controller?.[0]?.name;
   const currentResourceName =
-    selectedResource[instanceId] || instance?.resourceName || projectInterface?.resource[0]?.name;
+    selectedResource[instanceId] || instance?.resourceName || projectInterface?.resource?.[0]?.name;
 
   const allEnabled = useMemo(() => {
     if (tasks.length === 0) return false;

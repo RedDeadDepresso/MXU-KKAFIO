@@ -677,8 +677,8 @@ export function OptionEditor({
       : undefined
     : resolveI18nText(optionDef.description, langKey);
   const translations = interfaceTranslations[langKey];
-  const currentControllerName = instance?.controllerName || projectInterface?.controller[0]?.name;
-  const currentResourceName = instance?.resourceName || projectInterface?.resource[0]?.name;
+  const currentControllerName = instance?.controllerName || projectInterface?.controller?.[0]?.name;
+  const currentResourceName = instance?.resourceName || projectInterface?.resource?.[0]?.name;
   const selfControllerIncompatible = isOptionControllerIncompatible(
     optionDef,
     currentControllerName,

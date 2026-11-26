@@ -331,6 +331,7 @@ function filterControllersByPlatform(pi: ProjectInterface): void {
   const unsupported = getUnsupportedControllerTypes();
   if (unsupported.size === 0) return;
 
+  if (!pi.controller) return;
   const originalCount = pi.controller.length;
   pi.controller = pi.controller.filter((c) => !unsupported.has(c.type));
   const filteredCount = originalCount - pi.controller.length;
