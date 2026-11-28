@@ -190,19 +190,13 @@ pub fn run() {
             commands::download::download_file,
             commands::download::cancel_download,
             // System commands
-            commands::system::is_elevated,
             commands::system::is_autostart,
             commands::system::get_start_instance,
             commands::system::has_quit_after_run_flag,
-            commands::system::restart_as_admin,
             commands::system::open_file,
-            commands::system::run_and_wait,
-            commands::system::is_process_running,
-            commands::system::get_process_path_from_hwnd,
             commands::system::autostart_enable,
             commands::system::autostart_disable,
             commands::system::autostart_is_enabled,
-            commands::system::get_arch,
             commands::system::get_os,
             commands::system::get_system_info,
             commands::system::get_web_server_port,
@@ -210,7 +204,6 @@ pub fn run() {
             commands::system::get_webview2_dir,
             // Tray commands
             commands::tray::set_minimize_to_tray,
-            commands::tray::get_minimize_to_tray,
             commands::tray::update_tray_icon,
             commands::tray::update_tray_tooltip,
             // Config sync commands

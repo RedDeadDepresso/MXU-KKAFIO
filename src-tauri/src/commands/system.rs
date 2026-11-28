@@ -11,7 +11,6 @@ use std::time::Duration;
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 /// 检查当前进程是否以管理员权限运行
-#[tauri::command]
 pub fn is_elevated() -> bool {
     #[cfg(windows)]
     {
@@ -37,7 +36,6 @@ pub fn is_elevated() -> bool {
 }
 
 /// 以管理员权限重启应用
-#[tauri::command]
 pub fn restart_as_admin(app_handle: tauri::AppHandle) -> Result<(), String> {
     #[cfg(windows)]
     {
@@ -108,177 +106,6 @@ pub async fn open_file(file_path: String) -> Result<(), String> {
     }
 
     Ok(())
-}
-
-/// 运行程序并等待其退出
-#[tauri::command]
-pub async fn run_and_wait(file_path: String) -> Result<i32, String> {
-    info!("run_and_wait: {}", file_path);
-
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        use std::process::Command;
-        let status = Command::new(&file_path)
-            .creation_flags(CREATE_NO_WINDOW)
-            .status()
-            .map_err(|e| format!("Failed to run file: {}", e))?;
-
-        let exit_code = status.code().unwrap_or(-1);
-        info!("run_and_wait finished with exit code: {}", exit_code);
-        Ok(exit_code)
-    }
-
-    #[cfg(not(windows))]
-    {
-        let _ = file_path;
-        Err("run_and_wait is only supported on Windows".to_string())
-    }
-}
-
-/// 检查指定程序是否正在运行（通过完整路径比较）
-pub fn check_process_running(program: &str) -> bool {
-    use std::path::PathBuf;
-
-    let resolved_path = PathBuf::from(program);
-    let canonical_target = resolved_path
-        .canonicalize()
-        .unwrap_or_else(|_| resolved_path.clone());
-
-    #[cfg(windows)]
-    {
-        use winsafe::co::{PROCESS, PROCESS_NAME, TH32CS};
-        use winsafe::{HPROCESS, HPROCESSLIST};
-
-        let file_name = match resolved_path.file_name() {
-            Some(name) => name.to_string_lossy().to_string(),
-            None => return false,
-        };
-        let file_name_lower = file_name.to_lowercase();
-        let target_lower = canonical_target.to_string_lossy().to_lowercase();
-
-        let mut snapshot = match HPROCESSLIST::CreateToolhelp32Snapshot(TH32CS::SNAPPROCESS, None) {
-            Ok(h) => h,
-            Err(_) => return false,
-        };
-        for process_result in snapshot.iter_processes() {
-            if let Ok(entry) = process_result {
-                if entry.szExeFile().to_lowercase() == file_name_lower {
-                    if let Ok(process) = HPROCESS::OpenProcess(
-                        PROCESS::QUERY_LIMITED_INFORMATION,
-                        false,
-                        entry.th32ProcessID,
-                    ) {
-                        if let Ok(running_path) =
-                            process.QueryFullProcessImageName(PROCESS_NAME::WIN32)
-                        {
-                            let running_canonical = PathBuf::from(&running_path)
-                                .canonicalize()
-                                .map(|p| p.to_string_lossy().to_lowercase())
-                                .unwrap_or_else(|_| running_path.to_lowercase());
-                            if running_canonical == target_lower {
-                                return true;
-                            }
-                        }
-                    }
-                }
-            } else {
-                break;
-            }
-        }
-        false
-    }
-
-    #[cfg(target_os = "linux")]
-    {
-        if let Ok(proc_dir) = std::fs::read_dir("/proc") {
-            for entry in proc_dir.flatten() {
-                let name = entry.file_name();
-                let name_str = name.to_string_lossy();
-                if !name_str.chars().all(|c| c.is_ascii_digit()) {
-                    continue;
-                }
-                let exe_link = entry.path().join("exe");
-                if let Ok(resolved) = std::fs::read_link(&exe_link) {
-                    let canonical = resolved.canonicalize().unwrap_or(resolved);
-                    if canonical == canonical_target {
-                        return true;
-                    }
-                }
-            }
-        }
-        false
-    }
-
-    #[cfg(target_os = "macos")]
-    {
-        extern "C" {
-            fn proc_listallpids(buffer: *mut i32, buffersize: i32) -> i32;
-            fn proc_pidpath(pid: i32, buffer: *mut u8, buffersize: u32) -> i32;
-        }
-        unsafe {
-            let mut capacity = 1024usize;
-            let num_pids;
-            let mut pids;
-            loop {
-                pids = vec![0i32; capacity];
-                let buf_size = (capacity * std::mem::size_of::<i32>()) as i32;
-                let actual = proc_listallpids(pids.as_mut_ptr(), buf_size);
-                if actual <= 0 { return false; }
-                if actual as usize >= capacity { capacity *= 2; continue; }
-                num_pids = actual as usize;
-                break;
-            }
-            let mut path_buf = [0u8; 4096];
-            for &pid in &pids[..num_pids] {
-                if pid == 0 { continue; }
-                let ret = proc_pidpath(pid, path_buf.as_mut_ptr(), path_buf.len() as u32);
-                if ret <= 0 { continue; }
-                if let Ok(path_str) = std::str::from_utf8(&path_buf[..ret as usize]) {
-                    let pid_path = PathBuf::from(path_str);
-                    let canonical = pid_path.canonicalize().unwrap_or(pid_path);
-                    if canonical == canonical_target { return true; }
-                }
-            }
-        }
-        false
-    }
-}
-
-#[tauri::command]
-pub fn is_process_running(program: String) -> bool {
-    check_process_running(&program)
-}
-
-/// 根据窗口句柄获取对应进程的可执行文件路径
-#[tauri::command]
-pub fn get_process_path_from_hwnd(hwnd: u64) -> Result<String, String> {
-    #[cfg(windows)]
-    {
-        use winsafe::co::{PROCESS, PROCESS_NAME};
-        use winsafe::{HPROCESS, HWND};
-
-        if hwnd == 0 {
-            return Err("Invalid window handle (null)".to_string());
-        }
-        let hwnd = unsafe { HWND::from_ptr(hwnd as *mut _) };
-        let (_, pid) = hwnd.GetWindowThreadProcessId();
-        if pid == 0 {
-            return Err("PID is 0".to_string());
-        }
-        let process = HPROCESS::OpenProcess(PROCESS::QUERY_LIMITED_INFORMATION, false, pid)
-            .map_err(|e| format!("OpenProcess failed: {}", e))?;
-        let path = process
-            .QueryFullProcessImageName(PROCESS_NAME::WIN32)
-            .map_err(|e| format!("QueryFullProcessImageName failed: {}", e))?;
-        Ok(path)
-    }
-
-    #[cfg(not(windows))]
-    {
-        let _ = hwnd;
-        Err("This command is only available on Windows".to_string())
-    }
 }
 
 /// 检查本次启动是否来自开机自启动
@@ -502,11 +329,6 @@ pub fn autostart_is_enabled() -> bool {
     }
     #[cfg(not(windows))]
     false
-}
-
-#[tauri::command]
-pub fn get_arch() -> String {
-    std::env::consts::ARCH.to_string()
 }
 
 #[tauri::command]
