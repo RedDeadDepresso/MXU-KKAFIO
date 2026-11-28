@@ -93,13 +93,7 @@ function PresetCard({ preset, onApply }: { preset: PresetItem; onApply: () => vo
 
 /** 导入按钮 */
 function ImportConfigButton({ instanceId }: { instanceId: string }) {
-  const {
-    projectInterface,
-    updateInstance,
-    renameInstance,
-    setSelectedController,
-    setSelectedResource,
-  } = useAppStore();
+  const { projectInterface, updateInstance, renameInstance } = useAppStore();
   const { t } = useTranslation();
 
   const handleImport = async () => {
@@ -118,17 +112,8 @@ function ImportConfigButton({ instanceId }: { instanceId: string }) {
       // 任务写入后 PresetSelector 自动消失，无需调用 skipPreset（避免触发 showAddTaskPanel）
       updateInstance(instanceId, {
         selectedTasks: importedTasks,
-        controllerName: payload.controllerName,
-        resourceName: payload.resourceName,
         preActions: payload.preActions,
       });
-
-      if (payload.controllerName) {
-        setSelectedController(instanceId, payload.controllerName);
-      }
-      if (payload.resourceName) {
-        setSelectedResource(instanceId, payload.resourceName);
-      }
 
       renameInstance(instanceId, tabName);
       toast.success(t('preset.importSuccess'));

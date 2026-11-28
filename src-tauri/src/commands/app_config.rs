@@ -1,7 +1,7 @@
 //! 应用配置状态
 //!
 //! 为 HTTP 服务器提供 interface.json 和配置文件的内存缓存，
-//! 与现有 MaaState 并列，由 `app.manage()` 注入。
+//! 由 `app.manage()` 注入。
 
 use std::collections::HashMap;
 use std::path::Path;

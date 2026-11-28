@@ -197,32 +197,6 @@ export default {
     stopTasks: '停止任务',
     startingTasks: '启动中...',
     stoppingTasks: '停止中...',
-    tasksSkippedDueToIncompatibility: '已跳过 {{count}} 个不兼容的任务',
-    taskSkippedController: '任务 "{{taskName}}" 不支持当前控制器',
-    taskSkippedResource: '任务 "{{taskName}}" 不支持当前资源',
-    noCompatibleTasks: '没有兼容当前控制器和资源的任务',
-    // 自动连接相关
-    autoConnect: {
-      searching: '搜索设备...',
-      searchingWindow: '搜索窗口...',
-      connecting: '连接设备...',
-      connectingWindow: '连接窗口...',
-      loadingResource: '加载资源...',
-      deviceNotFound: '未找到设备: {{name}}',
-      windowNotFound: '未找到窗口: {{name}}',
-      noSavedDevice: '没有保存的设备配置',
-      noDeviceFound: '未搜索到任何设备',
-      noWindowFound: '未搜索到任何窗口',
-      connectFailed: '自动连接失败',
-      autoSelectedDevice:
-        '尚未手动选择过设备，已自动匹配到「{{name}}」。如需更换，请在连接设置中手动选择，下次将记住您的选择。',
-      autoSelectedWindow:
-        '尚未手动选择过窗口，已自动匹配到「{{name}}」。如需更换，请在连接设置中手动选择，下次将记住您的选择。',
-      resourceFailed: '资源加载失败',
-      startFailed: '任务启动失败',
-      agentStartParams: 'Agent #{{index}} 启动参数: {{cmd}}  (工作目录: {{cwd}})',
-      needConfig: '请先连接设备并加载资源，或在连接面板保存设备配置',
-    },
   },
 
   // 任务项
@@ -247,18 +221,6 @@ export default {
     loadedFromFile: '内容来自本地文件',
     loadedFromUrl: '内容来自网络',
     loadDescriptionFailed: '加载失败',
-    // 任务运行状态
-    status: {
-      idle: '未执行',
-      pending: '等待中',
-      running: '执行中',
-      succeeded: '已完成',
-      failed: '执行失败',
-    },
-    // 任务兼容性
-    incompatibleController: '不支持当前控制器',
-    incompatibleResource: '不支持当前资源',
-    supportedControllers: '仅支持: {{controllers}}',
   },
 
   // 选项
@@ -286,25 +248,12 @@ export default {
     useCmdHint:
       '启用时通过 cmd /c 启动程序，使其脱离当前进程树。一些游戏可能会检测进程树（仅 Windows 生效）',
     preActionSkipped: '前置程序 {{name}} 已在运行，跳过执行',
-    waitingForDevice: '正在等待设备就绪...',
-    waitingForWindow: '正在等待窗口就绪...',
-    waitingForDeviceNamed: '正在等待设备「{{name}}」就绪...',
-    waitingForWindowNamed: '正在等待窗口「{{name}}」就绪...',
-    waitingForAnyDevice:
-      '正在等待任意匹配设备就绪。若等待的不是目标设备，请先在连接设置中手动选择后再启动。',
-    waitingForAnyWindow:
-      '正在等待任意匹配窗口就绪。若等待的不是目标窗口，请先在连接设置中手动选择后再启动。',
-    deviceReady: '设备已就绪',
-    windowReady: '窗口已就绪',
-    deviceWaitTimeout: '等待设备超时',
-    windowWaitTimeout: '等待窗口超时',
-    preActionStarting: '正在执行前置程序...',
+    tionStarting: '正在执行前置程序...',
     preActionStartingNamed: '正在执行前置程序: {{name}}...',
     preActionCompleted: '前置程序执行完成',
     preActionCompletedNamed: '前置程序 {{name}} 执行完成',
     preActionFailed: '前置程序执行失败: {{error}}',
     preActionExitCode: '前置程序退出码: {{code}}',
-    preActionConnectDelay: '等待 {{seconds}} 秒后连接...',
     autoPreActionName: '▶️ 启动 {{name}}',
     autoPreActionAdded: '已自动添加前置程序: {{name}}（默认未启用）',
     removeConfirmTitle: '删除前置程序',
@@ -320,8 +269,6 @@ export default {
     loadDescriptionFailed: '加载失败',
     searchPlaceholder: '搜索选项...',
     noMatchingOptions: '无匹配选项',
-    incompatibleController: '不支持当前控制器',
-    incompatibleResource: '不支持当前资源包',
   },
 
   // 预设配置
@@ -341,58 +288,6 @@ export default {
     exportShareHint: '「{{tabName}}」的 {{projectName}} 配置，发给你啦~',
     exportShareFooter: '👆 复制这段文字，在 {{projectName}} 里新建标签页，点「导入配置」就能直接用',
   },
-
-  // 控制器
-  controller: {
-    title: '控制器',
-    selectController: '选择控制器',
-    adb: 'Android 设备',
-    win32: 'Windows 窗口',
-    wlroots: 'WlRoots (Linux)',
-    playcover: 'PlayCover (macOS)',
-    gamepad: '游戏手柄',
-    connecting: '连接中...',
-    connected: '已连接',
-    disconnected: '未连接',
-    connectionFailed: '连接失败',
-    refreshDevices: '刷新设备',
-    refreshWindows: '刷新窗口',
-    refresh: '刷新设备',
-    connect: '连接',
-    disconnect: '断开连接',
-    selectDevice: '请选择设备',
-    selectWindow: '请选择窗口',
-    noDevices: '未找到设备',
-    noWindows: '未找到窗口',
-    playcoverHint: '输入 PlayCover 应用监听地址',
-    lastSelected: '上次选择 · 点击搜索',
-    savedDeviceNotFound: '未找到上次的设备，请检查连接或重新选择',
-    savedWindowNotFound: '未找到上次的窗口，请检查连接或重新选择',
-    connectedLog: '已连接控制器 [{{name}}]',
-  },
-
-  // 资源
-  resource: {
-    title: '资源包',
-    selectResource: '选择资源包',
-    loading: '加载资源中...',
-    loaded: '资源已加载',
-    loadFailed: '资源加载失败',
-    loadResource: '加载资源',
-    switchFailed: '切换资源失败',
-    cannotSwitchWhileRunning: '任务运行中无法切换资源',
-    hashMismatch: '资源完整性校验失败（期望: {{expected}}，实际: {{actual}}），建议重新下载资源包',
-    incompatibleController: '不支持当前控制器',
-  },
-
-  // Connection
-  maa: {
-    initFailed: '初始化失败',
-    version: '版本',
-    needConnection: '请先连接设备',
-    needResource: '请先加载资源',
-  },
-
   // 日志/信息流
   logs: {
     title: '运行日志',
@@ -404,16 +299,6 @@ export default {
     scrollToLogs: '查看日志',
     // 日志消息
     messages: {
-      // 连接消息
-      connecting: '正在连接{{target}} ...',
-      connected: '{{target}}连接成功:',
-      connectFailed: '{{target}}连接失败:',
-      targetDevice: '设备',
-      targetWindow: '窗口',
-      // 资源加载消息
-      loadingResource: '正在加载资源: {{name}}',
-      resourceLoaded: '资源加载成功: {{name}}',
-      resourceFailed: '资源加载失败: {{name}}',
       // 任务消息
       taskStarting: '任务开始: {{name}}',
       taskSucceeded: '任务完成: {{name}}',
@@ -421,14 +306,7 @@ export default {
       stopTask: '停止任务',
       // 定时任务消息
       scheduleStarting: '定时执行开始 [{{policy}}] {{time}}',
-      scheduleCompensating: '定时补偿执行 [{{policy}}] {{time}}（睡眠/恢复后补触发）',
-      // Agent 消息
-      agentStarting: 'Agent 正在启动...',
-      agentStarted: 'Agent 已启动',
-      agentConnected: 'Agent 已连接',
-      agentDisconnected: 'Agent 已断开',
-      agentFailed: 'Agent 启动失败',
-      // 快捷键
+      scheduleCompensating: '定时补偿执行 [{{policy}}] {{time}}（睡眠/恢复后补触发）', // 快捷键
       hotkeyDetected: '检测到快捷键：{{combo}}（{{action}}）',
       hotkeyActionStart: '开始任务',
       hotkeyActionStop: '停止任务',
@@ -491,10 +369,6 @@ export default {
     exportLogsFailed: '导出日志失败',
     devMode: '开发模式',
     devModeHint: '启用后允许按 F5 刷新 UI',
-    saveDraw: '保存调试图像',
-    saveDrawHint: '保存识别和操作的调试图像到日志目录（重启软件后自动关闭）',
-    tcpCompatMode: '通信兼容模式',
-    tcpCompatModeHint: '若启动任务后软件立即闪退，可尝试开启。仅限此情况使用，否则会影响运行效率',
     webServerPort: 'Web 服务端口',
     webServerPortHint: '自定义 Web 服务器监听端口（默认 12701，重启生效）',
     allowLanAccess: '允许局域网访问',
@@ -512,8 +386,6 @@ export default {
 
   // 新用户引导
   onboarding: {
-    title: '连接设备',
-    message: '在右侧「连接设置」面板中选择设备并加载资源，完成后即可开始运行任务。',
     addTaskTitle: '添加任务',
     addTaskMessage: '点击这里浏览可用任务，将需要执行的任务添加到列表中。',
     tabBarTitle: '管理多个配置',
@@ -528,12 +400,6 @@ export default {
   instance: {
     defaultName: '配置',
   },
-
-  // 连接面板
-  connection: {
-    title: '连接设置',
-  },
-
   // 最近关闭
   recentlyClosed: {
     title: '最近关闭',
@@ -683,8 +549,6 @@ export default {
     invalidInterface: 'interface.json 格式无效',
     invalidConfig: '配置文件格式无效',
     taskNotFound: '任务不存在',
-    controllerNotFound: '控制器不存在',
-    resourceNotFound: '资源包不存在',
   },
 
   // 右键菜单
@@ -731,46 +595,15 @@ export default {
     selectAll: '全选任务',
     deselectAll: '取消全选',
     expandAllTasks: '展开全部',
-    collapseAllTasks: '折叠全部',
-
-    // 连接面板右键菜单
-    refreshDevices: '刷新设备列表',
-    disconnect: '断开连接',
-
-    // 通用
+    collapseAllTasks: '折叠全部', // 通用
     openFolder: '打开所在文件夹',
   },
-
-  // 权限提示
-  permission: {
-    title: '需要管理员权限',
-    message: '当前控制器需要管理员权限才能正常操作目标窗口。请以管理员身份重启应用。',
-    hint: '重启后将自动恢复当前配置。',
-    restart: '以管理员身份重启',
-    restarting: '正在重启...',
-  },
-
   // 加载屏幕
   loadingScreen: {
     loadingInterface: '正在加载 interface.json...',
     loadFailed: '加载失败',
     retry: '重试',
   },
-
-  // VC++ 运行库
-  vcredist: {
-    title: '缺少运行库',
-    description: '本程序需要 Microsoft Visual C++ 运行库才能正常工作。',
-    downloading: '正在下载运行库...',
-    downloadFailed: '下载失败',
-    waitingInstall: '正在等待安装完成，请在弹出的安装程序中完成安装...',
-    retrying: '正在重新加载...',
-    success: '运行库安装成功！',
-    stillFailed: '安装完成，但加载仍然失败。请重启电脑后再试。',
-    restartHint: '如果问题仍然存在，请重启电脑后再试。',
-    retry: '重试',
-  },
-
   // 连接断开提示（WebUI 模式）
   connectionLost: {
     title: '连接已断开',

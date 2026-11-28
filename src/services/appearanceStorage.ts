@@ -68,7 +68,6 @@ export interface WebUILayout {
   rightPanelWidth: number;
   rightPanelCollapsed: boolean;
   addTaskPanelHeight: number;
-  connectionPanelExpanded: boolean;
   gameSettingsExpanded: boolean;
   showOptionPreview: boolean;
 }
@@ -77,7 +76,6 @@ const defaultLayout: WebUILayout = {
   rightPanelWidth: 320,
   rightPanelCollapsed: false,
   addTaskPanelHeight: 192,
-  connectionPanelExpanded: true,
   gameSettingsExpanded: true,
   showOptionPreview: true,
 };
@@ -146,7 +144,6 @@ export function cacheBackendLayout(settings: {
   rightPanelWidth?: number;
   rightPanelCollapsed?: boolean;
   addTaskPanelHeight?: number;
-  connectionPanelExpanded?: boolean;
   gameSettingsExpanded?: boolean;
   showOptionPreview?: boolean;
 }): void {

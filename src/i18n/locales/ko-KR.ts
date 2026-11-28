@@ -201,32 +201,6 @@ export default {
     stopTasks: '실행 중지',
     startingTasks: '시작 중...',
     stoppingTasks: '중지 중...',
-    tasksSkippedDueToIncompatibility: '호환되지 않는 작업 {{count}}개를 건너뛰었습니다',
-    taskSkippedController: '작업 "{{taskName}}"은(는) 현재 컨트롤러를 지원하지 않습니다',
-    taskSkippedResource: '작업 "{{taskName}}"은(는) 현재 리소스를 지원하지 않습니다',
-    noCompatibleTasks: '현재 컨트롤러 및 리소스와 호환되는 작업이 없습니다',
-    // 자동 연결 관련
-    autoConnect: {
-      searching: '기기 검색 중...',
-      searchingWindow: '창 검색 중...',
-      connecting: '기기 연결 중...',
-      connectingWindow: '창 연결 중...',
-      loadingResource: '리소스 로딩 중...',
-      deviceNotFound: '기기를 찾을 수 없습니다: {{name}}',
-      windowNotFound: '창을 찾을 수 없습니다: {{name}}',
-      noSavedDevice: '저장된 기기 설정이 없습니다',
-      noDeviceFound: '기기를 찾을 수 없습니다',
-      noWindowFound: '창을 찾을 수 없습니다',
-      connectFailed: '자동 연결에 실패했습니다',
-      autoSelectedDevice:
-        '기기가 설정되지 않아 「{{name}}」을(를) 자동으로 선택했습니다. 변경하려면 연결 설정에서 수동으로 선택하세요. 다음 번에는 선택 내용이 저장됩니다.',
-      autoSelectedWindow:
-        '창이 설정되지 않아 「{{name}}」을(를) 자동으로 선택했습니다. 변경하려면 연결 설정에서 수동으로 선택하세요. 다음 번에는 선택 내용이 저장됩니다.',
-      resourceFailed: '리소스 로딩에 실패했습니다',
-      startFailed: '작업 시작에 실패했습니다',
-      agentStartParams: 'Agent #{{index}} 시작 파라미터: {{cmd}}  (작업 디렉토리: {{cwd}})',
-      needConfig: '먼저 기기를 연결하고 리소스를 로드하거나 연결 패널에서 기기 설정을 저장하세요',
-    },
   },
 
   // 작업 항목
@@ -251,18 +225,6 @@ export default {
     loadedFromFile: '로컬 파일에서 로드됨',
     loadedFromUrl: '네트워크에서 로드됨',
     loadDescriptionFailed: '로딩 실패',
-    // 작업 실행 상태
-    status: {
-      idle: '미실행',
-      pending: '대기 중',
-      running: '실행 중',
-      succeeded: '완료',
-      failed: '실패',
-    },
-    // 작업 호환성
-    incompatibleController: '현재 컨트롤러에서 지원되지 않음',
-    incompatibleResource: '현재 리소스에서 지원되지 않음',
-    supportedControllers: '지원 대상: {{controllers}}',
   },
 
   // 옵션
@@ -291,25 +253,12 @@ export default {
     useCmdHint:
       '활성화하면 cmd /c로 프로그램을 실행하여 현재 프로세스 트리에서 분리합니다. 일부 게임은 프로세스 트리를 감지할 수 있습니다 (Windows 전용)',
     preActionSkipped: '전처리 프로그램 {{name}} 이(가) 실행 중이므로 건너뜁니다',
-    waitingForDevice: '장치 준비 대기 중...',
-    waitingForWindow: '윈도우 준비 대기 중...',
-    waitingForDeviceNamed: '장치 「{{name}}」 준비 대기 중...',
-    waitingForWindowNamed: '윈도우 「{{name}}」 준비 대기 중...',
-    waitingForAnyDevice:
-      '일치하는 장치가 나타날 때까지 대기 중. 원하는 장치가 아닌 경우, 먼저 연결 설정에서 수동으로 선택한 후 시작하세요.',
-    waitingForAnyWindow:
-      '일치하는 윈도우가 나타날 때까지 대기 중. 원하는 윈도우가 아닌 경우, 먼저 연결 설정에서 수동으로 선택한 후 시작하세요.',
-    deviceReady: '장치 준비 완료',
-    windowReady: '윈도우 준비 완료',
-    deviceWaitTimeout: '장치 대기 시간 초과',
-    windowWaitTimeout: '윈도우 대기 시간 초과',
-    preActionStarting: '전처리 프로그램 실행 중...',
+    tionStarting: '전처리 프로그램 실행 중...',
     preActionStartingNamed: '전처리 프로그램 실행 중: {{name}}...',
     preActionCompleted: '전처리 프로그램 완료',
     preActionCompletedNamed: '전처리 프로그램 {{name}} 완료',
     preActionFailed: '전처리 프로그램 실패: {{error}}',
     preActionExitCode: '전처리 프로그램 종료 코드: {{code}}',
-    preActionConnectDelay: '{{seconds}}초 후 연결합니다...',
     autoPreActionName: '▶️ {{name}} 실행',
     autoPreActionAdded: '전처리 프로그램 자동 추가: {{name}} (기본적으로 비활성화)',
     removeConfirmTitle: '전처리 프로그램 삭제',
@@ -325,8 +274,6 @@ export default {
     loadDescriptionFailed: '로딩 실패',
     searchPlaceholder: '옵션 검색...',
     noMatchingOptions: '일치하는 옵션 없음',
-    incompatibleController: '현재 컨트롤러에서 지원되지 않음',
-    incompatibleResource: '현재 리소스 팩에서 지원되지 않음',
   },
 
   // 프리셋
@@ -347,60 +294,6 @@ export default {
     exportShareFooter:
       '👆 이 메시지를 복사해서 {{projectName}} 에서 새 탭을 만들고 「설정 가져오기」를 누르면 바로 사용할 수 있어요',
   },
-
-  // 컨트롤러
-  controller: {
-    title: '컨트롤러',
-    selectController: '컨트롤러 선택',
-    adb: 'Android 기기',
-    win32: 'Windows 창',
-    wlroots: 'WlRoots (Linux)',
-    playcover: 'PlayCover (macOS)',
-    gamepad: '게임패드',
-    connecting: '연결 중...',
-    connected: '연결됨',
-    disconnected: '연결 안 됨',
-    connectionFailed: '연결에 실패했습니다',
-    refreshDevices: '기기 새로고침',
-    refreshWindows: '윈도우 새로고침',
-    refresh: '기기 새로고침',
-    connect: '연결',
-    disconnect: '연결 해제',
-    selectDevice: '기기를 선택하세요',
-    selectWindow: '윈도우를 선택하세요',
-    noDevices: '기기를 찾을 수 없습니다',
-    noWindows: '윈도우를 찾을 수 없습니다',
-    playcoverHint: 'PlayCover 앱 리슨 주소를 입력하세요',
-    lastSelected: '이전 선택 · 클릭하여 검색',
-    savedDeviceNotFound: '이전 기기를 찾을 수 없습니다. 연결을 확인하거나 다른 기기를 선택하세요',
-    savedWindowNotFound:
-      '이전 윈도우를 찾을 수 없습니다. 연결을 확인하거나 다른 윈도우를 선택하세요',
-    connectedLog: '컨트롤러에 연결되었습니다 [{{name}}]',
-  },
-
-  // 리소스
-  resource: {
-    title: '리소스 팩',
-    selectResource: '리소스 팩 선택',
-    loading: '리소스 로딩 중...',
-    loaded: '리소스 로드됨',
-    loadFailed: '리소스 로딩에 실패했습니다',
-    loadResource: '리소스 로드',
-    switchFailed: '리소스 전환에 실패했습니다',
-    cannotSwitchWhileRunning: '작업 실행 중에는 리소스를 전환할 수 없습니다',
-    hashMismatch:
-      '리소스 무결성 검증 실패 (예상: {{expected}}, 실제: {{actual}}). 리소스 팩을 다시 다운로드하는 것을 권장합니다.',
-    incompatibleController: '현재 컨트롤러에서 지원되지 않음',
-  },
-
-  // Connection
-  maa: {
-    initFailed: '초기화에 실패했습니다',
-    version: '버전',
-    needConnection: '먼저 기기를 연결하세요',
-    needResource: '먼저 리소스를 로드하세요',
-  },
-
   // 로그
   logs: {
     title: '실행 로그',
@@ -412,16 +305,6 @@ export default {
     scrollToLogs: '로그 보기',
     // 로그 메시지
     messages: {
-      // 연결 메시지
-      connecting: '{{target}}에 연결 중...',
-      connected: '{{target}} 연결됨:',
-      connectFailed: '{{target}} 연결 실패:',
-      targetDevice: '기기',
-      targetWindow: '윈도우',
-      // 리소스 로딩 메시지
-      loadingResource: '리소스 로딩 중: {{name}}',
-      resourceLoaded: '리소스 로드됨: {{name}}',
-      resourceFailed: '리소스 로딩 실패: {{name}}',
       // 작업 메시지
       taskStarting: '작업 시작: {{name}}',
       taskSucceeded: '작업 완료: {{name}}',
@@ -429,14 +312,7 @@ export default {
       stopTask: '작업 중지',
       // 예약 메시지
       scheduleStarting: '예약 실행 시작 [{{policy}}] {{time}}',
-      scheduleCompensating: '예약 보상 실행 [{{policy}}] {{time}} (절전/복귀 후 보완 실행)',
-      // Agent 메시지
-      agentStarting: 'Agent 시작 중...',
-      agentStarted: 'Agent가 시작되었습니다',
-      agentConnected: 'Agent가 연결되었습니다',
-      agentDisconnected: 'Agent 연결이 끊어졌습니다',
-      agentFailed: 'Agent 시작에 실패했습니다',
-      // 단축키
+      scheduleCompensating: '예약 보상 실행 [{{policy}}] {{time}} (절전/복귀 후 보완 실행)', // 단축키
       hotkeyDetected: '단축키 감지: {{combo}} ({{action}})',
       hotkeyActionStart: '작업 시작',
       hotkeyActionStop: '작업 중지',
@@ -500,12 +376,6 @@ export default {
     exportLogsFailed: '로그 내보내기 실패',
     devMode: '개발자 모드',
     devModeHint: '활성화하면 F5 키로 UI를 새로고침할 수 있습니다',
-    saveDraw: '디버그 이미지 저장',
-    saveDrawHint:
-      '인식 및 작업의 디버그 이미지를 로그 폴더에 저장합니다 (재시작 후 자동으로 비활성화됨)',
-    tcpCompatMode: '통신 호환 모드',
-    tcpCompatModeHint:
-      '작업 시작 후 앱이 즉시 충돌하면 활성화해 보세요. 이 경우에만 사용하세요, 성능에 영향을 줄 수 있습니다',
     webServerPort: 'Web 서버 포트',
     webServerPortHint: 'Web 서버 수신 포트를 사용자 지정합니다 (기본값 12701, 재시작 필요)',
     allowLanAccess: 'LAN 접근 허용',
@@ -525,9 +395,6 @@ export default {
 
   // 신규 사용자 가이드
   onboarding: {
-    title: '기기 연결',
-    message:
-      '오른쪽 "연결 설정" 패널에서 기기를 선택하고 리소스를 로드하면 작업을 실행할 준비가 완료됩니다.',
     addTaskTitle: '작업 추가',
     addTaskMessage: '여기를 클릭하여 사용 가능한 작업을 확인하고 필요한 작업을 목록에 추가하세요.',
     tabBarTitle: '여러 구성 관리',
@@ -542,12 +409,6 @@ export default {
   instance: {
     defaultName: '설정',
   },
-
-  // 연결 패널
-  connection: {
-    title: '연결 설정',
-  },
-
   // 최근 닫은 탭
   recentlyClosed: {
     title: '최근에 닫은 탭',
@@ -686,8 +547,6 @@ export default {
     invalidInterface: 'interface.json 형식이 유효하지 않습니다',
     invalidConfig: '설정 파일 형식이 유효하지 않습니다',
     taskNotFound: '작업을 찾을 수 없습니다',
-    controllerNotFound: '컨트롤러를 찾을 수 없습니다',
-    resourceNotFound: '리소스 팩을 찾을 수 없습니다',
   },
 
   // 컨텍스트 메뉴
@@ -734,48 +593,15 @@ export default {
     selectAll: '모두 선택',
     deselectAll: '모두 선택 해제',
     expandAllTasks: '모두 펼치기',
-    collapseAllTasks: '모두 접기',
-
-    // 연결 패널 컨텍스트 메뉴
-    refreshDevices: '기기 목록 새로고침',
-    disconnect: '연결 해제',
-
-    // 공통
+    collapseAllTasks: '모두 접기', // 공통
     openFolder: '폴더 열기',
   },
-
-  // 권한 프롬프트
-  permission: {
-    title: '관리자 권한이 필요합니다',
-    message:
-      '현재 컨트롤러가 대상 창을 조작하려면 관리자 권한이 필요합니다. 관리자 권한으로 재시작하세요.',
-    hint: '재시작 후 현재 설정이 자동으로 복원됩니다.',
-    restart: '관리자 권한으로 재시작',
-    restarting: '재시작 중...',
-  },
-
   // 로딩 화면
   loadingScreen: {
     loadingInterface: 'interface.json을 로드 중...',
     loadFailed: '로드 실패',
     retry: '다시 시도',
   },
-
-  // VC++ 런타임
-  vcredist: {
-    title: '런타임 누락',
-    description: '이 앱이 제대로 작동하려면 Microsoft Visual C++ 런타임이 필요합니다.',
-    downloading: '런타임 다운로드 중...',
-    downloadFailed: '다운로드 실패',
-    waitingInstall: '설치 완료를 기다리고 있습니다. 설치 프로그램에서 설치를 완료하세요...',
-    retrying: '다시 로드 중...',
-    success: '런타임 설치 완료!',
-    stillFailed:
-      '설치가 완료되었지만 로드에 실패했습니다. 컴퓨터를 다시 시작한 후 다시 시도하세요.',
-    restartHint: '문제가 지속되면 컴퓨터를 다시 시작한 후 다시 시도하세요.',
-    retry: '다시 시도',
-  },
-
   // 연결 끊김 (WebUI 모드)
   connectionLost: {
     title: '연결이 끊어졌습니다',

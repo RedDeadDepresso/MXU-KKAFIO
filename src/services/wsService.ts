@@ -158,8 +158,14 @@ export function disconnect(): void {
   stopped = true;
   currentlyConnected = false;
   hasUnexpectedDisconnect = false;
-  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
-  if (ws) { ws.close(); ws = null; }
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+  if (ws) {
+    ws.close();
+    ws = null;
+  }
 }
 
 export function isConnected(): boolean {
@@ -185,9 +191,3 @@ export function onConnectionStatus(handler: ConnectionStatusHandler): () => void
 export function hasConnectedBefore(): boolean {
   return hasEverConnected;
 }
-
-// Legacy stubs kept so other modules that still import these don't crash.
-// They are no-ops since Maa is removed.
-export function onMaaCallback(_handler: unknown): () => void { return () => {}; }
-export function onAgentOutput(_handler: unknown): () => void { return () => {}; }
-export function onStateChanged(_handler: unknown): () => void { return () => {}; }

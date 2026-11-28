@@ -68,7 +68,7 @@ impl LogBuffer {
 // Application state
 // ============================================================================
 
-/// Shared application state (no MaaFramework dependency)
+/// Shared application state
 #[derive(Default)]
 pub struct AppState {
     /// 运行日志缓冲区（前端推送，页面刷新后恢复）

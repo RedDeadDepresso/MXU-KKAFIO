@@ -12,14 +12,11 @@
 
 - 📋 **任务管理** - 可视化配置任务列表，支持拖拽排序
 - 🔧 **多实例支持** - 同时管理多个独立运行的实例（标签页多开）
-- 🎮 **多控制器类型** - 支持 Adb、Win32、PlayCover、Gamepad
 - 🌍 **国际化** - 界面内置多种语言，自动加载 `interface.json` 中的翻译
 - 🎨 **明暗主题** - 支持 Light/Dark 主题切换
-- 📱 **实时截图** - 显示设备实时画面，可自定义帧率
-- 📝 **运行日志** - 查看任务执行日志和 Agent 输出
+- 📝 **运行日志** - 查看任务执行日志
 - ⏰ **定时任务** - 支持配置定时执行策略
 - 🔄 **自动更新** - 支持 MirrorChyan 和 GitHub 自动下载更新
-- 🤖 **Agent 支持** - 支持 MaaAgentClient 实现自定义识别器和动作
 
 ## 🚀 快速开始
 
@@ -35,12 +32,8 @@
 ```text
 your-project/
 ├── mxu.exe (或 mxu)
-├── maafw/
-│   ├── MaaFramework.dll (Windows)
-│   ├── MaaToolkit.dll
-│   └── ... 其他依赖库
 ├── interface.json
-└── resource/
+└── kkafio_cli.exe
 ```
 
 随后运行 `mxu.exe`（Windows）或 `./mxu`（Linux/macOS）即可！~

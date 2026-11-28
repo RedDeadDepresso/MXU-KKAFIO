@@ -3,13 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, ChevronRight, X, Loader2, FileText, Link, AlertCircle } from 'lucide-react';
-import { useAppStore, type TaskRunStatus } from '@/stores/appStore';
+import { useAppStore } from '@/stores/appStore';
 
 import { useResolvedContent } from '@/services/contentResolver';
-import { generateTaskPipelineOverride } from '@/utils';
 import { OptionEditor, SwitchGrid, switchHasNestedOptions } from './OptionEditor';
 import { ContextMenu, useContextMenu } from './ContextMenu';
-import { Tooltip } from './ui/Tooltip';
 import { ConfirmDialog } from './ConfirmDialog';
 import { buildListItemMenuItems, InlineNameEditor } from './listItemShared';
 import type { SelectedTask } from '@/types/interface';
@@ -125,28 +123,7 @@ function DescriptionContent({
 
 /** 选项分组项类型 */
 type OptionGroup =
-  | { type: 'single'; optionKey: string }
-  | { type: 'switchGrid'; optionKeys: string[] };
-
-/** 检查选项是否与当前控制器不兼容 */
-function isOptionControllerIncompatible(
-  optionDef: import('@/types/interface').OptionDefinition | null | undefined,
-  currentControllerName: string | undefined,
-): boolean {
-  if (!optionDef?.controller || optionDef.controller.length === 0) return false;
-  if (!currentControllerName) return false;
-  return !optionDef.controller.includes(currentControllerName);
-}
-
-/** v2.3.0: 检查选项是否与当前资源不兼容 */
-function isOptionResourceIncompatible(
-  optionDef: import('@/types/interface').OptionDefinition | null | undefined,
-  currentResourceName: string | undefined,
-): boolean {
-  if (!optionDef?.resource || optionDef.resource.length === 0) return false;
-  if (!currentResourceName) return false;
-  return !optionDef.resource.includes(currentResourceName);
-}
+  { type: 'single'; optionKey: string } | { type: 'switchGrid'; optionKeys: string[] };
 
 /** 选项列表渲染器：自动将连续的无子选项 switch 分组为网格 */
 function OptionListRenderer({
@@ -154,17 +131,11 @@ function OptionListRenderer({
   taskId,
   optionKeys,
   optionValues,
-  disabled,
-  currentControllerName,
-  currentResourceName,
 }: {
   instanceId: string;
   taskId: string;
   optionKeys: string[];
   optionValues: Record<string, import('@/types/interface').OptionValue>;
-  disabled: boolean;
-  currentControllerName: string | undefined;
-  currentResourceName: string | undefined;
 }) {
   const { projectInterface, resolveI18nText, language } = useAppStore();
   const { t } = useTranslation();
@@ -233,18 +204,11 @@ function OptionListRenderer({
           : undefined
         : resolveI18nText(optionDef?.description, langKey);
 
-      const controllerIncompatible = isOptionControllerIncompatible(
-        optionDef,
-        currentControllerName,
-      );
-      const resourceIncompatible = isOptionResourceIncompatible(optionDef, currentResourceName);
-
       return {
         optionKey,
         label,
         description,
         isChecked,
-        controllerIncompatible: controllerIncompatible || resourceIncompatible,
       };
     });
   };
@@ -259,25 +223,9 @@ function OptionListRenderer({
               instanceId={instanceId}
               taskId={taskId}
               items={buildSwitchGridItems(group.optionKeys)}
-              disabled={disabled}
             />
           );
         }
-        const optionDef = getOptionDef(group.optionKey);
-        const optionControllerIncompatible = isOptionControllerIncompatible(
-          optionDef,
-          currentControllerName,
-        );
-        const optionResourceIncompatible = isOptionResourceIncompatible(
-          optionDef,
-          currentResourceName,
-        );
-        const optionIncompatible = optionControllerIncompatible || optionResourceIncompatible;
-        const parentIncompatibilityReason = optionControllerIncompatible
-          ? 'controller'
-          : optionResourceIncompatible
-            ? 'resource'
-            : undefined;
         return (
           <OptionEditor
             key={group.optionKey}
@@ -285,9 +233,6 @@ function OptionListRenderer({
             taskId={taskId}
             optionKey={group.optionKey}
             value={optionValues[group.optionKey]}
-            disabled={disabled || optionIncompatible}
-            controllerIncompatible={optionIncompatible}
-            parentIncompatibilityReason={parentIncompatibilityReason}
           />
         );
       })}
@@ -317,17 +262,12 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
     language,
     getActiveInstance,
     showOptionPreview,
-    instanceTaskRunStatus,
     instances,
-    findMaaTaskIdBySelectedTaskId,
     basePath,
     interfaceTranslations,
     animatingTaskIds,
     removeAnimatingTaskId,
   } = useAppStore();
-
-  // 获取任务运行状态
-  const taskRunStatus: TaskRunStatus = instanceTaskRunStatus[instanceId]?.[task.id] || 'idle';
 
   // 获取实例运行状态
   const instance = instances.find((i) => i.id === instanceId);
@@ -340,122 +280,18 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
     ? mxuSpecialTask?.taskDef
     : projectInterface?.task.find((t) => t.name === task.taskName);
 
-  // 检查任务是否与当前控制器/资源兼容
-  // 未选择时，使用第一个控制器/资源作为默认值判断兼容性
-  const currentControllerName = instance?.controllerName || projectInterface?.controller?.[0]?.name;
-  const currentResourceName = instance?.resourceName || projectInterface?.resource?.[0]?.name;
   const langKey = getInterfaceLangKey(language);
-
-  const isControllerIncompatible = useMemo(() => {
-    if (!taskDef?.controller || taskDef.controller.length === 0) return false;
-    if (!currentControllerName) return false;
-    return !taskDef.controller.includes(currentControllerName);
-  }, [taskDef?.controller, currentControllerName]);
-
-  const isResourceIncompatible = useMemo(() => {
-    if (!taskDef?.resource || taskDef.resource.length === 0) return false;
-    if (!currentResourceName) return false;
-    return !taskDef.resource.includes(currentResourceName);
-  }, [taskDef?.resource, currentResourceName]);
-
-  const isIncompatible = isControllerIncompatible || isResourceIncompatible;
-
-  // 生成不兼容提示信息
-  const incompatibleReason = useMemo(() => {
-    if (!isIncompatible) return '';
-    const reasons: string[] = [];
-    if (isControllerIncompatible) {
-      reasons.push(t('taskItem.incompatibleController'));
-    }
-    if (isResourceIncompatible) {
-      reasons.push(t('taskItem.incompatibleResource'));
-    }
-    return reasons.join(', ');
-  }, [isIncompatible, isControllerIncompatible, isResourceIncompatible, t]);
-
-  // 生成支持的控制器提示（用于 Tooltip hover 显示）
-  const supportedControllerHint = useMemo(() => {
-    if (!isControllerIncompatible || !taskDef?.controller || taskDef.controller.length === 0)
-      return '';
-    const labels = taskDef.controller.map((name) => {
-      const ctrl = projectInterface?.controller?.find((c) => c.name === name);
-      return ctrl ? resolveI18nText(ctrl.label, langKey) || ctrl.name : name;
-    });
-    return t('taskItem.supportedControllers', { controllers: labels.join(', ') });
-  }, [
-    isControllerIncompatible,
-    taskDef?.controller,
-    projectInterface?.controller,
-    resolveI18nText,
-    langKey,
-    t,
-  ]);
 
   // 紧凑模式：实例运行时，未启用的任务显示为紧凑样式
   const isCompact = isInstanceRunning && !task.enabled;
-
-  // 判断是否可以编辑选项：实例未运行时始终可以编辑，运行中只有 pending 或 idle 状态的任务可以编辑
-  const canEditOptions =
-    !isInstanceRunning || taskRunStatus === 'idle' || taskRunStatus === 'pending';
 
   // 判断是否可以调整顺序/删除（实例运行时禁用）
   const canReorder = !isInstanceRunning;
   const canDelete = !isInstanceRunning;
 
-  // 用于追踪选项值变化的 ref（避免首次渲染时触发）
-  const prevOptionValuesRef = useRef<string | null>(null);
-
   // 入场动画状态
   const isAnimating = animatingTaskIds.includes(task.id);
   const animationElementRef = useRef<HTMLDivElement | null>(null);
-
-  // 当选项值变化且任务状态为 pending 时，调用 overridePipeline 更新任务配置
-  useEffect(() => {
-    const currentOptionValues = JSON.stringify(task.optionValues);
-
-    // 首次渲染时只记录当前值，不触发 override
-    if (prevOptionValuesRef.current === null) {
-      prevOptionValuesRef.current = currentOptionValues;
-      return;
-    }
-
-    // 如果选项值没有变化，不处理
-    if (prevOptionValuesRef.current === currentOptionValues) {
-      return;
-    }
-
-    // 更新 ref
-    prevOptionValuesRef.current = currentOptionValues;
-
-    // 只有 pending 状态的任务才需要调用 overridePipeline
-    if (taskRunStatus !== 'pending') {
-      return;
-    }
-
-    // 获取对应的 maaTaskId
-    const maaTaskId = findMaaTaskIdBySelectedTaskId(instanceId, task.id);
-    if (maaTaskId === null) {
-      return;
-    }
-
-    // 生成新的 pipeline override 并调用后端
-    const pipelineOverride = generateTaskPipelineOverride(
-      task,
-      projectInterface,
-      currentControllerName,
-      currentResourceName,
-    );
-    // Pipeline override not applicable without MaaFramework
-    void pipelineOverride;
-  }, [
-    task.optionValues,
-    taskRunStatus,
-    instanceId,
-    task.id,
-    projectInterface,
-    currentControllerName,
-    currentResourceName,
-  ]);
 
   const { state: menuState, show: showMenu, hide: hideMenu } = useContextMenu();
 
@@ -594,12 +430,26 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
           value: `${checked.length}/${optionDef.cases.length}`,
           type: 'checkbox',
         });
-      } else if (optionDef.type === 'folder' || optionDef.type === 'file_list' || optionDef.type === 'textarea') {
+      } else if (
+        optionDef.type === 'folder' ||
+        optionDef.type === 'file_list' ||
+        optionDef.type === 'textarea'
+      ) {
         // These types have no case-based preview — skip or show a simple value
         if (optionDef.type === 'folder' && optionValue?.type === 'folder' && optionValue.path) {
-          previews.push({ key: optionKey, label: optionLabel, value: optionValue.path.split(/[\\/]/).pop() ?? optionValue.path, type: 'select' });
+          previews.push({
+            key: optionKey,
+            label: optionLabel,
+            value: optionValue.path.split(/[\\/]/).pop() ?? optionValue.path,
+            type: 'select',
+          });
         } else if (optionDef.type === 'file_list' && optionValue?.type === 'file_list') {
-          previews.push({ key: optionKey, label: optionLabel, value: `${optionValue.paths.length}`, type: 'select' });
+          previews.push({
+            key: optionKey,
+            label: optionLabel,
+            value: `${optionValue.paths.length}`,
+            type: 'select',
+          });
         }
       } else {
         // select 类型（默认）
@@ -607,8 +457,12 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
         const caseName =
           optionValue?.type === 'select'
             ? optionValue.caseName
-            : ('default_case' in selectDef ? selectDef.default_case : undefined) || selectDef.cases?.[0]?.name || '';
-        const selectedCase = selectDef.cases?.find((c: import('@/types/interface').CaseItem) => c.name === caseName);
+            : ('default_case' in selectDef ? selectDef.default_case : undefined) ||
+              selectDef.cases?.[0]?.name ||
+              '';
+        const selectedCase = selectDef.cases?.find(
+          (c: import('@/types/interface').CaseItem) => c.name === caseName,
+        );
         // MXU 特殊任务的 case label 也需要用 t() 翻译
         const caseLabel = selectedCase
           ? isMxuOption
@@ -638,7 +492,7 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
 
   const handleNameClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (isInstanceRunning || isIncompatible) return;
+    if (isInstanceRunning) return;
     toggleTaskEnabled(instanceId, task.id);
   };
 
@@ -728,22 +582,6 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
 
   if (!taskDef) return null;
 
-  // 状态指示器颜色
-  const getStatusIndicatorClass = (): string => {
-    switch (taskRunStatus) {
-      case 'pending':
-        return 'bg-text-muted';
-      case 'running':
-        return 'bg-accent task-running-indicator';
-      case 'succeeded':
-        return 'bg-success';
-      case 'failed':
-        return 'bg-error';
-      default:
-        return 'bg-transparent';
-    }
-  };
-
   // 紧凑模式：只显示最简化的任务项
   if (isCompact) {
     return (
@@ -789,21 +627,9 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
       className={clsx(
         'group bg-bg-secondary rounded-lg border border-border transition-shadow relative',
         isDragging && 'shadow-lg opacity-50',
-        taskRunStatus === 'running' && 'task-item-running',
         isAnimating && 'animate-task-slide-in',
       )}
     >
-      {/* 任务状态指示器（左侧竖条） */}
-      {taskRunStatus !== 'idle' && (
-        <div
-          className={clsx(
-            'absolute left-0 top-0 bottom-0 w-1.5 rounded-l-lg transition-colors',
-            getStatusIndicatorClass(),
-          )}
-          title={t(`taskItem.status.${taskRunStatus}`)}
-        />
-      )}
-
       {/* 任务头部 */}
       <div className="flex items-center gap-2 p-3">
         {/* 拖拽手柄 */}
@@ -820,27 +646,20 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
           <GripVertical className="w-4 h-4 text-text-muted" />
         </div>
 
-        {/* 启用复选框 - 运行时或不兼容时禁用 */}
+        {/* 启用复选框 - 运行时禁用 */}
         <label
           className={clsx(
             'flex items-center relative',
-            isInstanceRunning || isIncompatible
-              ? 'cursor-not-allowed opacity-50'
-              : 'cursor-pointer',
+            isInstanceRunning ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
           )}
-          title={isIncompatible ? incompatibleReason : undefined}
         >
           <input
             type="checkbox"
             checked={task.enabled}
-            onChange={() => !isIncompatible && toggleTaskEnabled(instanceId, task.id)}
-            disabled={isInstanceRunning || isIncompatible}
+            onChange={() => toggleTaskEnabled(instanceId, task.id)}
+            disabled={isInstanceRunning}
             className="w-4 h-4 rounded border-border-strong accent-accent disabled:cursor-not-allowed"
           />
-          {/* 不兼容警告图标 */}
-          {isIncompatible && (
-            <AlertCircle className="w-3.5 h-3.5 text-warning absolute -top-1 -right-1" />
-          )}
         </label>
 
         {/* 任务名称 + 展开区域容器 */}
@@ -859,7 +678,7 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
               <div
                 className={clsx(
                   'flex items-center gap-1 min-w-0 overflow-hidden',
-                  isInstanceRunning || isIncompatible ? 'cursor-not-allowed' : 'cursor-pointer',
+                  isInstanceRunning ? 'cursor-not-allowed' : 'cursor-pointer',
                 )}
                 onClick={handleNameClick}
                 title={t('taskItem.clickToToggle')}
@@ -879,18 +698,6 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
                 )}
               </div>
 
-              {/* 不带选项的任务：直接显示不兼容警告 */}
-              {!canExpand && isIncompatible && (
-                <div className="flex-1 flex items-center gap-1.5 mx-2 overflow-hidden">
-                  <Tooltip content={supportedControllerHint || undefined}>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-xs text-warning">
-                      <AlertCircle className="w-3 h-3" />
-                      {incompatibleReason}
-                    </span>
-                  </Tooltip>
-                </div>
-              )}
-
               {/* 展开/折叠点击区域（包含选项预览） */}
               {canExpand && (
                 <div
@@ -898,18 +705,10 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
                   className="flex-1 min-w-0 flex items-center self-stretch min-h-[28px] cursor-pointer"
                   title={task.expanded ? t('taskItem.collapse') : t('taskItem.expand')}
                 >
-                  {/* 选项预览标签 - 未展开时显示：不兼容时显示警告，否则显示选项预览 */}
+                  {/* 选项预览标签 - 未展开时显示 */}
                   {!task.expanded && (
                     <div className="flex-1 flex items-center gap-1.5 mx-2 overflow-hidden">
-                      {isIncompatible ? (
-                        <Tooltip content={supportedControllerHint || undefined}>
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-xs text-warning">
-                            <AlertCircle className="w-3 h-3" />
-                            {incompatibleReason}
-                          </span>
-                        </Tooltip>
-                      ) : (
-                        showOptionPreview &&
+                      {showOptionPreview &&
                         optionPreviews.length > 0 &&
                         optionPreviews.map((preview) => (
                           <OptionPreviewTag
@@ -918,8 +717,7 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
                             value={preview.value}
                             type={preview.type}
                           />
-                        ))
-                      )}
+                        ))}
                     </div>
                   )}
                   {/* 展开/折叠箭头 */}
@@ -968,7 +766,7 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
             <div className="border-t border-border bg-bg-tertiary p-3 rounded-b-lg">
               {/* 任务描述 */}
               {hasDescription && (
-                <div className={hasOptions || isIncompatible ? 'mb-5' : ''}>
+                <div className={hasOptions ? 'mb-5' : ''}>
                   <DescriptionContent
                     html={resolvedDescription.html}
                     loading={resolvedDescription.loading}
@@ -978,20 +776,6 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
                   />
                 </div>
               )}
-              {/* 不兼容提示 - 独立于选项列表显示 */}
-              {isIncompatible && (
-                <Tooltip content={supportedControllerHint || undefined}>
-                  <div
-                    className={clsx(
-                      'flex items-center gap-1.5 px-2 py-1.5 rounded-md bg-warning/10 text-warning text-xs',
-                      hasOptions && 'mb-3',
-                    )}
-                  >
-                    <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-                    <span>{incompatibleReason}</span>
-                  </div>
-                </Tooltip>
-              )}
               {/* 选项列表 - 仅在有选项时显示 */}
               {hasOptions && (
                 <OptionListRenderer
@@ -999,9 +783,6 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
                   taskId={task.id}
                   optionKeys={taskDef.option || []}
                   optionValues={task.optionValues}
-                  disabled={!canEditOptions || isIncompatible}
-                  currentControllerName={currentControllerName}
-                  currentResourceName={currentResourceName}
                 />
               )}
             </div>

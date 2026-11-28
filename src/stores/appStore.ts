@@ -26,7 +26,6 @@ import type {
   ProjectInterface,
   SelectedTask,
 } from '@/types/interface';
-import type { ConnectionStatus, TaskStatus } from '@/types/maa';
 import { getMxuSpecialTask, isMxuSpecialTask, MXU_SPECIAL_TASKS } from '@/types/specialTasks';
 import { decryptCdk, encryptCdk } from '@/utils/cdkCrypto';
 import { loggers } from '@/utils/logger';
@@ -46,16 +45,10 @@ import {
   getBackendLayout,
 } from '@/services/appearanceStorage';
 import { isTauri } from '@/utils/paths';
-import {
-  generateId,
-  initializeAllOptionValues,
-  convertPresetOptionValue,
-  getCurrentControllerAndResource,
-  isTaskCompatible,
-} from './helpers';
+import { generateId, initializeAllOptionValues, convertPresetOptionValue } from './helpers';
 import { persistRuntimeLogs } from '@/utils/runtimeLogPersistence';
 // 从独立模块导入类型和辅助函数
-import type { AppState, LogEntry, TaskRunStatus } from './types';
+import type { AppState, LogEntry } from './types';
 
 /** 向后兼容：将旧版单个 preAction 迁移为 preActions 数组 */
 function migratePreActions(inst: {
@@ -113,7 +106,6 @@ export type {
   LogType,
   PageView,
   ScheduleExecutionInfo,
-  TaskRunStatus,
   Theme,
   UpdateInfo,
 } from './types';
@@ -245,13 +237,6 @@ export const useAppStore = create<AppState>()(
     currentPage: 'main',
     setCurrentPage: (page) => set({ currentPage: page }),
 
-    // 调试选项（不落盘，每次启动默认关闭）
-    saveDraw: false,
-    setSaveDraw: async (enabled) => {
-      set({ saveDraw: enabled });
-      // No-op: MaaFramework removed
-    },
-
     // Interface 数据
     projectInterface: null,
     interfaceTranslations: {},
@@ -281,33 +266,20 @@ export const useAppStore = create<AppState>()(
       // 只添加 default_check 为 true 的任务
       const defaultTasks: SelectedTask[] = [];
       if (pi) {
-        // 获取默认控制器名称，用于检查任务兼容性
-        const defaultControllerName = pi.controller?.[0]?.name;
-
         pi.task.forEach((task) => {
           if (!task.default_check) return;
-
-          // 检查任务是否支持默认控制器
-          const isControllerCompatible =
-            !task.controller ||
-            task.controller.length === 0 ||
-            !!(defaultControllerName && task.controller.includes(defaultControllerName));
 
           const optionValues =
             task.option && pi.option ? initializeAllOptionValues(task.option, pi.option) : {};
           defaultTasks.push({
             id: generateId(),
             taskName: task.name,
-            enabled: isControllerCompatible, // 不兼容默认控制器的任务不勾选
+            enabled: true,
             optionValues,
             expanded: true, // 新建配置时自动展开所有任务
           });
         });
       }
-
-      // 默认控制器和资源名称
-      const defaultControllerNameValue = pi?.controller?.[0]?.name;
-      const defaultResourceNameValue = pi?.resource?.[0]?.name;
 
       const newInstance: Instance = {
         id,
@@ -317,8 +289,6 @@ export const useAppStore = create<AppState>()(
             : name
               ? `${name} ${instanceNumber}`
               : `Config ${instanceNumber}`,
-        controllerName: defaultControllerNameValue,
-        resourceName: defaultResourceNameValue,
         selectedTasks: defaultTasks,
         isRunning: false,
         globalOptionValues: {},
@@ -328,16 +298,6 @@ export const useAppStore = create<AppState>()(
       const newTaskIds = defaultTasks.map((t) => t.id);
 
       set((state) => {
-        // 持久化默认控制器和资源选择，避免其他组件 fallback 到 controller[0] 导致判断错误
-        const newSelectedController = { ...state.selectedController };
-        const newSelectedResource = { ...state.selectedResource };
-        if (defaultControllerNameValue) {
-          newSelectedController[id] = defaultControllerNameValue;
-        }
-        if (defaultResourceNameValue) {
-          newSelectedResource[id] = defaultResourceNameValue;
-        }
-
         const hasPresets = (get().projectInterface?.preset?.length ?? 0) > 0;
         return {
           instances: [...state.instances, newInstance],
@@ -347,8 +307,6 @@ export const useAppStore = create<AppState>()(
           showAddTaskPanel: !hasPresets,
           animatingTaskIds: [...state.animatingTaskIds, ...newTaskIds],
           animatingTabIds: [...state.animatingTabIds, id], // 添加到标签页进入动画列表
-          selectedController: newSelectedController,
-          selectedResource: newSelectedResource,
         };
       });
 
@@ -372,11 +330,6 @@ export const useAppStore = create<AppState>()(
             id: instanceToClose.id,
             name: instanceToClose.name,
             closedAt: Date.now(),
-            controllerId: instanceToClose.controllerId,
-            resourceId: instanceToClose.resourceId,
-            controllerName: instanceToClose.controllerName,
-            resourceName: instanceToClose.resourceName,
-            savedDevice: instanceToClose.savedDevice,
             tasks: instanceToClose.selectedTasks.map((t) => ({
               id: t.id,
               taskName: t.taskName,
@@ -578,8 +531,7 @@ export const useAppStore = create<AppState>()(
           const selectDef = optionDef as import('@/types/interface').SelectOption;
           const caseName =
             (('default_case' in selectDef ? selectDef.default_case : undefined) as
-              | string
-              | undefined) ||
+              string | undefined) ||
             selectDef.cases?.[0]?.name ||
             '';
           optionValues[optionKey] = { type: 'select', caseName };
@@ -745,8 +697,6 @@ export const useAppStore = create<AppState>()(
 
     selectAllTasks: (instanceId, enabled) =>
       set((state) => {
-        const { controllerName, resourceName } = getCurrentControllerAndResource(state, instanceId);
-
         return {
           instances: state.instances.map((i) => {
             if (i.id !== instanceId) return i;
@@ -754,11 +704,6 @@ export const useAppStore = create<AppState>()(
               ...i,
               selectedTasks: i.selectedTasks.map((t) => {
                 if (!enabled) return { ...t, enabled: false };
-                // 全选时不兼容的任务显式禁用
-                const taskDef = state.projectInterface?.task.find((td) => td.name === t.taskName);
-                if (!isTaskCompatible(taskDef, controllerName, resourceName)) {
-                  return { ...t, enabled: false };
-                }
                 return { ...t, enabled: true };
               }),
             };
@@ -924,25 +869,10 @@ export const useAppStore = create<AppState>()(
         useInContextMenu: undefined,
       };
 
-      // 复制源实例的控制器和资源选择
-      const newSelectedController = { ...state.selectedController };
-      const newSelectedResource = { ...state.selectedResource };
-      const sourceControllerName =
-        state.selectedController[instanceId] || sourceInstance.controllerName;
-      const sourceResourceName = state.selectedResource[instanceId] || sourceInstance.resourceName;
-      if (sourceControllerName) {
-        newSelectedController[newId] = sourceControllerName;
-      }
-      if (sourceResourceName) {
-        newSelectedResource[newId] = sourceResourceName;
-      }
-
       set({
         instances: [...state.instances, newInstance],
         activeInstanceId: newId,
         nextInstanceNumber: instanceNumber + 1,
-        selectedController: newSelectedController,
-        selectedResource: newSelectedResource,
       });
 
       return newId;
@@ -1116,11 +1046,6 @@ export const useAppStore = create<AppState>()(
         return {
           id: inst.id,
           name: inst.name,
-          controllerId: inst.controllerId,
-          resourceId: inst.resourceId,
-          controllerName: inst.controllerName,
-          resourceName: inst.resourceName,
-          savedDevice: inst.savedDevice,
           selectedTasks: savedTasks,
           isRunning: prevRunningByInstance.get(inst.id) ?? false,
           globalOptionValues: inst.globalOptionValues ?? {},
@@ -1128,35 +1053,6 @@ export const useAppStore = create<AppState>()(
           preActions: migratePreActions(inst),
           useInContextMenu: inst.useInContextMenu || undefined,
         };
-      });
-
-      // 恢复选中的控制器和资源状态，同时校验它们在当前 interface 中是否仍然存在
-      const validControllerNames = new Set(pi?.controller?.map((c) => c.name) || []);
-      const validResourceNames = new Set(pi?.resource?.map((r) => r.name) || []);
-
-      const selectedController: Record<string, string> = {};
-      const selectedResource: Record<string, string> = {};
-      instances.forEach((inst) => {
-        if (inst.controllerName) {
-          if (validControllerNames.has(inst.controllerName)) {
-            selectedController[inst.id] = inst.controllerName;
-          } else {
-            loggers.config.warn(
-              `实例 "${inst.name}" 的控制器 "${inst.controllerName}" 在当前 interface 中不存在，已重置`,
-            );
-            inst.controllerName = '';
-          }
-        }
-        if (inst.resourceName) {
-          if (validResourceNames.has(inst.resourceName)) {
-            selectedResource[inst.id] = inst.resourceName;
-          } else {
-            loggers.config.warn(
-              `实例 "${inst.name}" 的资源 "${inst.resourceName}" 在当前 interface 中不存在，已重置`,
-            );
-            inst.resourceName = '';
-          }
-        }
       });
 
       // 根据已有实例名字计算下一个编号，避免重复
@@ -1218,8 +1114,6 @@ export const useAppStore = create<AppState>()(
         maxLogsPerInstance: config.settings.maxLogsPerInstance ?? DEFAULT_MAX_LOGS_PER_INSTANCE,
         autoClearLogsOnLaunch: config.settings.autoClearLogsOnLaunch ?? true,
         customAccents: effectiveCustomAccents,
-        selectedController,
-        selectedResource,
         nextInstanceNumber: maxNumber + 1,
         windowSize: localLayout?.windowSize ?? config.settings.windowSize ?? defaultWindowSize,
         windowPosition: localLayout ? localLayout.windowPosition : config.settings.windowPosition,
@@ -1244,13 +1138,10 @@ export const useAppStore = create<AppState>()(
         addTaskPanelHeight: normalizeAddTaskPanelHeight(
           localLayout?.addTaskPanelHeight ?? config.settings.addTaskPanelHeight,
         ),
-        connectionPanelExpanded:
-          localLayout?.connectionPanelExpanded ?? config.settings.connectionPanelExpanded ?? true,
         gameSettingsExpanded:
           localLayout?.gameSettingsExpanded ?? config.settings.gameSettingsExpanded ?? true,
         welcomeShownHash: config.settings.welcomeShownHash ?? '',
         devMode: config.settings.devMode ?? false,
-        tcpCompatMode: config.settings.tcpCompatMode ?? false,
         allowLanAccess: config.settings.allowLanAccess ?? false,
         webServerPort: config.settings.webServerPort ?? 12701,
         autoStartInstanceId: config.settings.autoStartInstanceId,
@@ -1258,7 +1149,6 @@ export const useAppStore = create<AppState>()(
         autoStartRemovedInstanceName: config.settings.autoStartRemovedInstanceName,
         minimizeToTray: config.settings.minimizeToTray ?? false,
         onboardingCompleted: config.settings.onboardingCompleted ?? false,
-        preActionConnectDelaySec: config.settings.preActionConnectDelaySec ?? 5,
         hotkeys: config.settings.hotkeys ?? {
           startTasks: 'F10',
           stopTasks: 'F11',
@@ -1290,125 +1180,6 @@ export const useAppStore = create<AppState>()(
         });
       }
     },
-
-    // MaaFramework 状态
-    maaInitialized: false,
-    maaVersion: null,
-    setMaaInitialized: (initialized, version) =>
-      set({
-        maaInitialized: initialized,
-        maaVersion: version || null,
-      }),
-
-    // 实例运行时状态
-    instanceConnectionStatus: {},
-    instanceResourceLoaded: {},
-    instanceCurrentTaskId: {},
-    instanceTaskStatus: {},
-
-    setInstanceConnectionStatus: (instanceId, status) =>
-      set((state) => ({
-        instanceConnectionStatus: {
-          ...state.instanceConnectionStatus,
-          [instanceId]: status,
-        },
-      })),
-
-    setInstanceResourceLoaded: (instanceId, loaded) =>
-      set((state) => ({
-        instanceResourceLoaded: {
-          ...state.instanceResourceLoaded,
-          [instanceId]: loaded,
-        },
-      })),
-
-    setInstanceCurrentTaskId: (instanceId, taskId) =>
-      set((state) => ({
-        instanceCurrentTaskId: {
-          ...state.instanceCurrentTaskId,
-          [instanceId]: taskId,
-        },
-      })),
-
-    setInstanceTaskStatus: (instanceId, status) =>
-      set((state) => ({
-        instanceTaskStatus: {
-          ...state.instanceTaskStatus,
-          [instanceId]: status,
-        },
-      })),
-
-    // 选中的控制器和资源
-    selectedController: {},
-    selectedResource: {},
-
-    setSelectedController: (instanceId, controllerName) =>
-      set((state) => {
-        const pi = state.projectInterface;
-        // 自动取消不兼容任务的勾选
-        const updatedInstances = state.instances.map((instance) => {
-          if (instance.id !== instanceId)
-            return { ...instance, controllerName: instance.controllerName };
-
-          const updatedTasks = instance.selectedTasks.map((task) => {
-            const taskDef = pi?.task.find((t) => t.name === task.taskName);
-            // 如果任务指定了 controller 限制且不包含新控制器，取消勾选
-            if (taskDef?.controller && taskDef.controller.length > 0) {
-              if (!taskDef.controller.includes(controllerName)) {
-                return { ...task, enabled: false };
-              }
-            }
-            return task;
-          });
-
-          return { ...instance, controllerName, selectedTasks: updatedTasks };
-        });
-
-        return {
-          selectedController: {
-            ...state.selectedController,
-            [instanceId]: controllerName,
-          },
-          instances: updatedInstances,
-        };
-      }),
-
-    setSelectedResource: (instanceId, resourceName) =>
-      set((state) => {
-        const pi = state.projectInterface;
-        // 自动取消不兼容任务的勾选
-        const updatedInstances = state.instances.map((instance) => {
-          if (instance.id !== instanceId)
-            return { ...instance, resourceName: instance.resourceName };
-
-          const updatedTasks = instance.selectedTasks.map((task) => {
-            const taskDef = pi?.task.find((t) => t.name === task.taskName);
-            // 如果任务指定了 resource 限制且不包含新资源，取消勾选
-            if (taskDef?.resource && taskDef.resource.length > 0) {
-              if (!taskDef.resource.includes(resourceName)) {
-                return { ...task, enabled: false };
-              }
-            }
-            return task;
-          });
-
-          return { ...instance, resourceName, selectedTasks: updatedTasks };
-        });
-
-        return {
-          selectedResource: {
-            ...state.selectedResource,
-            [instanceId]: resourceName,
-          },
-          instances: updatedInstances,
-        };
-      }),
-
-    // 保存设备信息到实例
-    setInstanceSavedDevice: (instanceId, savedDevice) =>
-      set((state) => ({
-        instances: state.instances.map((i) => (i.id === instanceId ? { ...i, savedDevice } : i)),
-      })),
 
     addPreAction: (
       instanceId: string,
@@ -1502,95 +1273,6 @@ export const useAppStore = create<AppState>()(
         }),
       })),
 
-    // 设备列表缓存
-    cachedAdbDevices: [],
-    cachedWin32Windows: [],
-    cachedWlrootsSockets: [],
-    setCachedAdbDevices: (devices) => set({ cachedAdbDevices: devices }),
-    setCachedWin32Windows: (windows) => set({ cachedWin32Windows: windows }),
-    setCachedWlrootsSockets: (sockets) => set({ cachedWlrootsSockets: sockets }),
-
-    // 从后端恢复 MAA 运行时状态（后端是单一真相来源）
-    // skipRunningState: 运行时 state-changed 事件（connected/resource-loading）调用时
-    // 为 true，避免过时的后端状态覆盖前端已设置的 isRunning（竞态：connect/resource 事件
-    // 的防抖 getAllStates 可能在前端 setIsRunning(true) 之后、后端 startTasks 完成之前
-    // 返回 false）。任务相关事件和初始化恢复时不传此选项，以后端为准。
-    restoreBackendStates: (states, options) =>
-      set((currentState) => {
-        const skipRunning = options?.skipRunningState ?? false;
-        const connectionStatus: Record<string, ConnectionStatus> = {};
-        const resourceLoaded: Record<string, boolean> = {};
-        const taskStatus: Record<string, TaskStatus | null> = {};
-        const instanceTaskRunStatus: Record<string, Record<string, TaskRunStatus>> = {};
-        const maaTaskIdMapping: Record<string, Record<number, string>> = {};
-        const instancePendingTaskIds: Record<string, number[]> = {};
-        const instanceCurrentTaskIndex: Record<string, number> = {};
-
-        // 更新实例的 isRunning 状态
-        const updatedInstances = currentState.instances.map((instance) => {
-          const backendState = states.instances[instance.id];
-          if (backendState) {
-            const isRunning = skipRunning ? instance.isRunning : backendState.isRunning;
-            return { ...instance, isRunning };
-          }
-          return instance;
-        });
-
-        for (const [instanceId, state] of Object.entries(states.instances)) {
-          connectionStatus[instanceId] = state.connected ? 'Connected' : 'Disconnected';
-          resourceLoaded[instanceId] = state.resourceLoaded;
-
-          // 从后端 task_run_state 恢复任务运行状态
-          const trs = state.taskRunState;
-          if (trs) {
-            // 转换 statuses（string -> TaskRunStatus）
-            const statuses: Record<string, TaskRunStatus> = {};
-            for (const [k, v] of Object.entries(trs.statuses)) {
-              statuses[k] = v as TaskRunStatus;
-            }
-            instanceTaskRunStatus[instanceId] = statuses;
-
-            // 转换 mappings（string keys -> number keys）
-            const mappings: Record<number, string> = {};
-            for (const [k, v] of Object.entries(trs.mappings)) {
-              mappings[Number(k)] = v;
-            }
-            maaTaskIdMapping[instanceId] = mappings;
-
-            instancePendingTaskIds[instanceId] = trs.pendingTaskIds ?? [];
-            instanceCurrentTaskIndex[instanceId] = trs.currentTaskIndex ?? 0;
-
-            // 映射 overall_status → instanceTaskStatus
-            if (skipRunning) {
-              const existing = currentState.instanceTaskStatus[instanceId];
-              if (existing) {
-                taskStatus[instanceId] = existing;
-              }
-            } else if (state.isRunning) {
-              taskStatus[instanceId] = 'Running';
-            } else if (trs.overallStatus === 'Succeeded') {
-              taskStatus[instanceId] = 'Succeeded';
-            } else if (trs.overallStatus === 'Failed') {
-              taskStatus[instanceId] = 'Failed';
-            }
-          }
-        }
-
-        return {
-          instances: updatedInstances,
-          instanceConnectionStatus: connectionStatus,
-          instanceResourceLoaded: resourceLoaded,
-          instanceTaskStatus: taskStatus,
-          instanceTaskRunStatus,
-          maaTaskIdMapping,
-          instancePendingTaskIds,
-          instanceCurrentTaskIndex,
-          cachedAdbDevices: states.cachedAdbDevices,
-          cachedWin32Windows: states.cachedWin32Windows,
-          cachedWlrootsSockets: states.cachedWlrootsSockets,
-        };
-      }),
-
     // 右侧面板宽度和折叠状态
     rightPanelWidth: 320,
     rightPanelCollapsed: false,
@@ -1611,12 +1293,6 @@ export const useAppStore = create<AppState>()(
       if (!isTauri()) patchWebUILayout({ addTaskPanelHeight: clamped });
     },
 
-    // 卡片展开状态
-    connectionPanelExpanded: true,
-    setConnectionPanelExpanded: (expanded) => {
-      set({ connectionPanelExpanded: expanded });
-      if (!isTauri()) patchWebUILayout({ connectionPanelExpanded: expanded });
-    },
     gameSettingsExpanded: true,
     setGameSettingsExpanded: (expanded) => {
       set({ gameSettingsExpanded: expanded });
@@ -1675,8 +1351,6 @@ export const useAppStore = create<AppState>()(
     setDevMode: (devMode) => set({ devMode }),
 
     // 通信兼容模式
-    tcpCompatMode: false,
-    setTcpCompatMode: (enabled) => set({ tcpCompatMode: enabled }),
 
     // 局域网访问（Web UI 绑定 0.0.0.0，需重启生效）
     allowLanAccess: false,
@@ -1725,7 +1399,6 @@ export const useAppStore = create<AppState>()(
     setOnboardingCompleted: (completed) => set({ onboardingCompleted: completed }),
 
     // 前置动作连接延迟（默认 5 秒）
-    preActionConnectDelaySec: 5,
 
     // 更新检查状态
     updateInfo: null,
@@ -1786,11 +1459,6 @@ export const useAppStore = create<AppState>()(
       const newInstance: Instance = {
         id: newId,
         name: closedInstance.name,
-        controllerId: closedInstance.controllerId,
-        resourceId: closedInstance.resourceId,
-        controllerName: closedInstance.controllerName,
-        resourceName: closedInstance.resourceName,
-        savedDevice: closedInstance.savedDevice,
         selectedTasks: closedInstance.tasks.map((t) => ({
           id: generateId(),
           taskName: t.taskName,
@@ -1804,22 +1472,10 @@ export const useAppStore = create<AppState>()(
         preActions: migratePreActions(closedInstance),
       };
 
-      // 恢复选中的控制器和资源状态
-      const newSelectedController = { ...state.selectedController };
-      const newSelectedResource = { ...state.selectedResource };
-      if (closedInstance.controllerName) {
-        newSelectedController[newId] = closedInstance.controllerName;
-      }
-      if (closedInstance.resourceName) {
-        newSelectedResource[newId] = closedInstance.resourceName;
-      }
-
       set({
         instances: [...state.instances, newInstance],
         activeInstanceId: newId,
         recentlyClosed: state.recentlyClosed.filter((i) => i.id !== id),
-        selectedController: newSelectedController,
-        selectedResource: newSelectedResource,
       });
 
       return newId;
@@ -1831,50 +1487,6 @@ export const useAppStore = create<AppState>()(
       })),
 
     clearRecentlyClosed: () => set({ recentlyClosed: [] }),
-
-    // 任务运行状态（只读缓存，由 restoreBackendStates 填充）
-    instanceTaskRunStatus: {},
-    maaTaskIdMapping: {},
-    instancePendingTaskIds: {},
-    instanceCurrentTaskIndex: {},
-
-    findSelectedTaskIdByMaaTaskId: (instanceId, maaTaskId) => {
-      const state = get();
-      const mapping = state.maaTaskIdMapping[instanceId];
-      return mapping?.[maaTaskId] ?? null;
-    },
-
-    findMaaTaskIdBySelectedTaskId: (instanceId, selectedTaskId) => {
-      const mapping = get().maaTaskIdMapping[instanceId];
-      if (!mapping) return null;
-      for (const [maaTaskIdStr, taskId] of Object.entries(mapping)) {
-        if (taskId === selectedTaskId) {
-          return Number(maaTaskIdStr);
-        }
-      }
-      return null;
-    },
-
-    clearTaskRunStatus: (instanceId) => {
-      set((state) => ({
-        instanceTaskRunStatus: {
-          ...state.instanceTaskRunStatus,
-          [instanceId]: {},
-        },
-        maaTaskIdMapping: {
-          ...state.maaTaskIdMapping,
-          [instanceId]: {},
-        },
-        instancePendingTaskIds: {
-          ...state.instancePendingTaskIds,
-          [instanceId]: [],
-        },
-        instanceCurrentTaskIndex: {
-          ...state.instanceCurrentTaskIndex,
-          [instanceId]: 0,
-        },
-      }));
-    },
 
     // 定时执行状态
     scheduleExecutions: {},
@@ -1946,54 +1558,6 @@ export const useAppStore = create<AppState>()(
         };
       });
     },
-
-    // 回调 ID 与名称的映射
-    ctrlIdToName: {},
-    ctrlIdToType: {},
-    resIdToName: {},
-    resBatchInfo: {},
-    taskIdToName: {},
-    entryToTaskName: {},
-
-    registerCtrlIdName: (ctrlId, name, type) =>
-      set((state) => ({
-        ctrlIdToName: { ...state.ctrlIdToName, [ctrlId]: name },
-        ctrlIdToType: { ...state.ctrlIdToType, [ctrlId]: type },
-      })),
-
-    registerResIdName: (resId, name) =>
-      set((state) => ({
-        resIdToName: { ...state.resIdToName, [resId]: name },
-      })),
-
-    registerResBatch: (resIds) =>
-      set((state) => {
-        const newBatchInfo = { ...state.resBatchInfo };
-        resIds.forEach((resId, index) => {
-          newBatchInfo[resId] = {
-            isFirst: index === 0,
-            isLast: index === resIds.length - 1,
-          };
-        });
-        return { resBatchInfo: newBatchInfo };
-      }),
-
-    registerTaskIdName: (taskId, name) =>
-      set((state) => ({
-        taskIdToName: { ...state.taskIdToName, [taskId]: name },
-      })),
-
-    registerEntryTaskName: (entry, name) =>
-      set((state) => ({
-        entryToTaskName: { ...state.entryToTaskName, [entry]: name },
-      })),
-
-    getCtrlName: (ctrlId) => get().ctrlIdToName[ctrlId],
-    getCtrlType: (ctrlId) => get().ctrlIdToType[ctrlId],
-    getResName: (resId) => get().resIdToName[resId],
-    getResBatchInfo: (resId) => get().resBatchInfo[resId],
-    getTaskName: (taskId) => get().taskIdToName[taskId],
-    getTaskNameByEntry: (entry) => get().entryToTaskName[entry],
   })),
 );
 
@@ -2007,11 +1571,6 @@ function generateConfig(): MxuConfig {
     instances: state.instances.map((inst) => ({
       id: inst.id,
       name: inst.name,
-      controllerId: inst.controllerId,
-      resourceId: inst.resourceId,
-      controllerName: inst.controllerName,
-      resourceName: inst.resourceName,
-      savedDevice: inst.savedDevice,
       tasks: inst.selectedTasks.map((t) => ({
         id: t.id,
         taskName: t.taskName,
@@ -2045,7 +1604,6 @@ function generateConfig(): MxuConfig {
           rightPanelWidth: bl?.rightPanelWidth ?? state.rightPanelWidth,
           rightPanelCollapsed: bl?.rightPanelCollapsed ?? state.rightPanelCollapsed,
           addTaskPanelHeight: bl?.addTaskPanelHeight ?? state.addTaskPanelHeight,
-          connectionPanelExpanded: bl?.connectionPanelExpanded ?? state.connectionPanelExpanded,
           gameSettingsExpanded: bl?.gameSettingsExpanded ?? state.gameSettingsExpanded,
           mirrorChyan: {
             ...state.mirrorChyanSettings,
@@ -2055,7 +1613,6 @@ function generateConfig(): MxuConfig {
           proxy: state.proxySettings,
           welcomeShownHash: state.welcomeShownHash,
           devMode: state.devMode,
-          tcpCompatMode: state.tcpCompatMode,
           allowLanAccess: state.allowLanAccess,
           webServerPort: state.webServerPort,
           autoStartInstanceId: state.autoStartInstanceId,
@@ -2063,7 +1620,6 @@ function generateConfig(): MxuConfig {
           autoStartRemovedInstanceName: state.autoStartRemovedInstanceName,
           minimizeToTray: state.minimizeToTray,
           onboardingCompleted: state.onboardingCompleted,
-          preActionConnectDelaySec: state.preActionConnectDelaySec,
           hotkeys: state.hotkeys,
         },
         customAccents: ba?.customAccents ?? state.customAccents,
@@ -2116,7 +1672,6 @@ useAppStore.subscribe(
       rightPanelWidth: state.rightPanelWidth,
       rightPanelCollapsed: state.rightPanelCollapsed,
       addTaskPanelHeight: state.addTaskPanelHeight,
-      connectionPanelExpanded: state.connectionPanelExpanded,
       gameSettingsExpanded: state.gameSettingsExpanded,
     }),
     confirmBeforeDelete: state.confirmBeforeDelete,
@@ -2126,7 +1681,6 @@ useAppStore.subscribe(
     proxySettings: state.proxySettings,
     welcomeShownHash: state.welcomeShownHash,
     devMode: state.devMode,
-    tcpCompatMode: state.tcpCompatMode,
     allowLanAccess: state.allowLanAccess,
     webServerPort: state.webServerPort,
     autoStartInstanceId: state.autoStartInstanceId,

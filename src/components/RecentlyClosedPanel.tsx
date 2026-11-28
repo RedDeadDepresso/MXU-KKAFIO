@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X, History, RotateCcw, Trash2, Gamepad2, Package, ListChecks } from 'lucide-react';
+import { X, History, RotateCcw, Trash2, ListChecks } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
 import type { RecentlyClosedInstance } from '@/types/config';
 import type { ProjectInterface } from '@/types/interface';
@@ -39,32 +39,6 @@ function formatRelativeTime(timestamp: number, t: (key: string) => string): stri
 function formatFullTime(timestamp: number): string {
   const date = new Date(timestamp);
   return date.toLocaleString();
-}
-
-// 获取控制器显示名称（优先 label，回退到 name）
-function getControllerLabel(
-  controllerName: string | undefined,
-  projectInterface: ProjectInterface | null,
-  langKey: string,
-  resolveI18nText: (text: string | undefined, lang: string) => string,
-): string {
-  if (!controllerName) return '';
-  const controller = projectInterface?.controller?.find((c) => c.name === controllerName);
-  if (!controller) return controllerName;
-  return resolveI18nText(controller.label, langKey) || controller.name;
-}
-
-// 获取资源显示名称（优先 label，回退到 name）
-function getResourceLabel(
-  resourceName: string | undefined,
-  projectInterface: ProjectInterface | null,
-  langKey: string,
-  resolveI18nText: (text: string | undefined, lang: string) => string,
-): string {
-  if (!resourceName) return '';
-  const resource = projectInterface?.resource?.find((r) => r.name === resourceName);
-  if (!resource) return resourceName;
-  return resolveI18nText(resource.label, langKey) || resource.name;
 }
 
 // 格式化任务摘要
@@ -264,46 +238,8 @@ export function RecentlyClosedPanel({ onClose, anchorRef }: RecentlyClosedPanelP
                     </div>
                   </div>
 
-                  {/* 第二行：控制器 · 资源 · 任务 */}
+                  {/* 第二行：任务 */}
                   <div className="flex items-center gap-2 mt-1 text-xs text-text-muted">
-                    {item.controllerName && (
-                      <span
-                        className="flex items-center gap-1 shrink-0"
-                        title={t('controller.title')}
-                      >
-                        <Gamepad2 className="w-3 h-3" />
-                        <span className="max-w-[80px] truncate">
-                          {getControllerLabel(
-                            item.controllerName,
-                            projectInterface,
-                            langKey,
-                            resolveI18nText,
-                          )}
-                        </span>
-                      </span>
-                    )}
-                    {item.controllerName && item.resourceName && (
-                      <span className="text-text-muted/50">·</span>
-                    )}
-                    {item.resourceName && (
-                      <span
-                        className="flex items-center gap-1 shrink-0"
-                        title={t('resource.title')}
-                      >
-                        <Package className="w-3 h-3" />
-                        <span className="max-w-[80px] truncate">
-                          {getResourceLabel(
-                            item.resourceName,
-                            projectInterface,
-                            langKey,
-                            resolveI18nText,
-                          )}
-                        </span>
-                      </span>
-                    )}
-                    {(item.controllerName || item.resourceName) && item.tasks.length > 0 && (
-                      <span className="text-text-muted/50">·</span>
-                    )}
                     {item.tasks.length > 0 && (
                       <span
                         className="flex items-center gap-1 truncate"

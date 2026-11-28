@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { useAppStore } from '@/stores/appStore';
-import { isTaskCompatible } from '@/stores/helpers';
 import clsx from 'clsx';
 import { loggers } from '@/utils';
 import { SchedulePanel } from './SchedulePanel';
@@ -34,10 +33,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
     getActiveInstance,
     selectAllTasks,
     collapseAllTasks,
-    projectInterface,
     basePath,
-    selectedController,
-    selectedResource,
     scheduleExecutions,
     addLog,
   } = useAppStore();
@@ -52,21 +48,10 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
   const anyExpanded = tasks.some((t) => t.expanded);
   const instanceId = instance?.id || '';
 
-  const currentControllerName =
-    selectedController[instanceId] ||
-    instance?.controllerName ||
-    projectInterface?.controller?.[0]?.name;
-  const currentResourceName =
-    selectedResource[instanceId] || instance?.resourceName || projectInterface?.resource?.[0]?.name;
-
   const allEnabled = useMemo(() => {
     if (tasks.length === 0) return false;
-    const compatibleTasks = tasks.filter((t) => {
-      const taskDef = projectInterface?.task.find((td) => td.name === t.taskName);
-      return isTaskCompatible(taskDef, currentControllerName, currentResourceName);
-    });
-    return compatibleTasks.length > 0 && compatibleTasks.every((t) => t.enabled);
-  }, [tasks, projectInterface, currentControllerName, currentResourceName]);
+    return tasks.every((t) => t.enabled);
+  }, [tasks]);
 
   const canRun = tasks.some((t) => t.enabled);
   const isDisabled = (tasks.length === 0 || !canRun) && !isRunning;
@@ -107,7 +92,11 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
 
     const cwd = basePath;
     if (!cwd) {
-      if (instanceId) addLog(instanceId, { type: 'error', message: 'No base path set — cannot start KKAFIO CLI.' });
+      if (instanceId)
+        addLog(instanceId, {
+          type: 'error',
+          message: 'No base path set — cannot start KKAFIO CLI.',
+        });
       return;
     }
 
@@ -179,17 +168,24 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
       const combo = ((evt as CustomEvent)?.detail as { combo?: string })?.combo || '';
       addLog(currentInstance.id, {
         type: 'info',
-        message: t('logs.messages.hotkeyDetected', { combo, action: t('logs.messages.hotkeyActionStart') }),
+        message: t('logs.messages.hotkeyDetected', {
+          combo,
+          action: t('logs.messages.hotkeyActionStart'),
+        }),
       });
       await handleStart();
     };
     const onStop = async (evt: Event) => {
       if (!isRunning || isStopping) return;
       const combo = ((evt as CustomEvent)?.detail as { combo?: string })?.combo || '';
-      if (instanceId) addLog(instanceId, {
-        type: 'info',
-        message: t('logs.messages.hotkeyDetected', { combo, action: t('logs.messages.hotkeyActionStop') }),
-      });
+      if (instanceId)
+        addLog(instanceId, {
+          type: 'info',
+          message: t('logs.messages.hotkeyDetected', {
+            combo,
+            action: t('logs.messages.hotkeyActionStop'),
+          }),
+        });
       await handleStop();
     };
     document.addEventListener('mxu-start-tasks', onStart);
@@ -237,7 +233,11 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
           )}
           title={anyExpanded ? t('taskList.collapseAll') : t('taskList.expandAll')}
         >
-          {anyExpanded ? <ChevronsDownUp className="w-4 h-4" /> : <ChevronsUpDown className="w-4 h-4" />}
+          {anyExpanded ? (
+            <ChevronsDownUp className="w-4 h-4" />
+          ) : (
+            <ChevronsUpDown className="w-4 h-4" />
+          )}
           <span className="hidden sm:inline">
             {anyExpanded ? t('taskList.collapseAll') : t('taskList.expandAll')}
           </span>
@@ -290,13 +290,25 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
             )}
           >
             {isStopping ? (
-              <><Loader2 className="w-4 h-4 animate-spin" /><span>{t('taskList.stoppingTasks')}</span></>
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>{t('taskList.stoppingTasks')}</span>
+              </>
             ) : isRunning ? (
-              <><StopCircle className="w-4 h-4" /><span>{t('taskList.stopTasks')}</span></>
+              <>
+                <StopCircle className="w-4 h-4" />
+                <span>{t('taskList.stopTasks')}</span>
+              </>
             ) : isStarting ? (
-              <><Loader2 className="w-4 h-4 animate-spin" /><span>{t('taskList.startingTasks')}</span></>
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>{t('taskList.startingTasks')}</span>
+              </>
             ) : (
-              <><Play className="w-4 h-4" /><span>{t('taskList.startTasks')}</span></>
+              <>
+                <Play className="w-4 h-4" />
+                <span>{t('taskList.startTasks')}</span>
+              </>
             )}
           </button>
           {/* 已选中任务数量徽章 */}

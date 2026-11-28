@@ -202,33 +202,6 @@ export default {
     stopTasks: '実行停止',
     startingTasks: '開始中...',
     stoppingTasks: '停止中...',
-    tasksSkippedDueToIncompatibility: '互換性のないタスクを {{count}} 件スキップしました',
-    taskSkippedController: 'タスク「{{taskName}}」は現在のコントローラーに対応していません',
-    taskSkippedResource: 'タスク「{{taskName}}」は現在のリソースに対応していません',
-    noCompatibleTasks: '現在のコントローラーとリソースに対応するタスクがありません',
-    // 自動接続関連
-    autoConnect: {
-      searching: 'デバイスを検索中...',
-      searchingWindow: 'ウィンドウを検索中...',
-      connecting: 'デバイスに接続中...',
-      connectingWindow: 'ウィンドウに接続中...',
-      loadingResource: 'リソースを読み込み中...',
-      deviceNotFound: 'デバイスが見つかりません: {{name}}',
-      windowNotFound: 'ウィンドウが見つかりません: {{name}}',
-      noSavedDevice: '保存されたデバイス設定がありません',
-      noDeviceFound: 'デバイスが見つかりませんでした',
-      noWindowFound: 'ウィンドウが見つかりませんでした',
-      connectFailed: '自動接続に失敗しました',
-      autoSelectedDevice:
-        'デバイスが未設定のため、「{{name}}」を自動的に選択しました。変更する場合は接続設定で手動選択してください。次回以降は選択内容が保存されます。',
-      autoSelectedWindow:
-        'ウィンドウが未設定のため、「{{name}}」を自動的に選択しました。変更する場合は接続設定で手動選択してください。次回以降は選択内容が保存されます。',
-      resourceFailed: 'リソースの読み込みに失敗しました',
-      startFailed: 'タスクの開始に失敗しました',
-      agentStartParams: 'Agent #{{index}} 起動パラメータ: {{cmd}}  (作業ディレクトリ: {{cwd}})',
-      needConfig:
-        'まずデバイスを接続してリソースを読み込むか、接続パネルでデバイス設定を保存してください',
-    },
   },
 
   // タスク項目
@@ -253,18 +226,6 @@ export default {
     loadedFromFile: 'ローカルファイルから読み込み',
     loadedFromUrl: 'ネットワークから読み込み',
     loadDescriptionFailed: '読み込みに失敗しました',
-    // タスク実行ステータス
-    status: {
-      idle: '未実行',
-      pending: '待機中',
-      running: '実行中',
-      succeeded: '完了',
-      failed: '失敗',
-    },
-    // タスクの互換性
-    incompatibleController: '現在のコントローラーに対応していません',
-    incompatibleResource: '現在のリソースに対応していません',
-    supportedControllers: 'のみ対応: {{controllers}}',
   },
 
   // オプション
@@ -293,25 +254,12 @@ export default {
     useCmdHint:
       '有効にすると cmd /c でプログラムを起動し、現在のプロセスツリーから切り離します。一部のゲームはプロセスツリーを検出する場合があります（Windows のみ）',
     preActionSkipped: '前処理プログラム {{name}} は実行中のためスキップしました',
-    waitingForDevice: 'デバイスの準備を待機中...',
-    waitingForWindow: 'ウィンドウの準備を待機中...',
-    waitingForDeviceNamed: 'デバイス「{{name}}」の準備を待機中...',
-    waitingForWindowNamed: 'ウィンドウ「{{name}}」の準備を待機中...',
-    waitingForAnyDevice:
-      '任意の一致デバイスが現れるのを待機中。対象が目的のデバイスでない場合は、接続設定で手動選択してから起動してください。',
-    waitingForAnyWindow:
-      '任意の一致ウィンドウが現れるのを待機中。対象が目的のウィンドウでない場合は、接続設定で手動選択してから起動してください。',
-    deviceReady: 'デバイスが準備完了',
-    windowReady: 'ウィンドウが準備完了',
-    deviceWaitTimeout: 'デバイス待機タイムアウト',
-    windowWaitTimeout: 'ウィンドウ待機タイムアウト',
-    preActionStarting: '前処理プログラムを実行中...',
+    tionStarting: '前処理プログラムを実行中...',
     preActionStartingNamed: '前処理プログラムを実行中: {{name}}...',
     preActionCompleted: '前処理プログラム完了',
     preActionCompletedNamed: '前処理プログラム {{name}} 完了',
     preActionFailed: '前処理プログラム失敗: {{error}}',
     preActionExitCode: '前処理プログラム終了コード: {{code}}',
-    preActionConnectDelay: '{{seconds}} 秒後に接続します...',
     autoPreActionName: '▶️ {{name}} を起動',
     autoPreActionAdded: '前処理プログラムを自動追加しました: {{name}}（デフォルトでは無効）',
     removeConfirmTitle: '前処理プログラムを削除',
@@ -327,8 +275,6 @@ export default {
     loadDescriptionFailed: '読み込みに失敗しました',
     searchPlaceholder: 'オプションを検索...',
     noMatchingOptions: '一致するオプションがありません',
-    incompatibleController: '現在のコントローラーに対応していません',
-    incompatibleResource: '現在のリソースパックに対応していません',
   },
 
   // プリセット
@@ -349,61 +295,6 @@ export default {
     exportShareFooter:
       '👆 このメッセージをコピーして、{{projectName}} で新しいタブを開き「設定をインポート」を押すだけでOK',
   },
-
-  // コントローラー
-  controller: {
-    title: 'コントローラー',
-    selectController: 'コントローラーを選択',
-    adb: 'Android デバイス',
-    win32: 'Windows ウィンドウ',
-    wlroots: 'WlRoots (Linux)',
-    playcover: 'PlayCover (macOS)',
-    gamepad: 'ゲームパッド',
-    connecting: '接続中...',
-    connected: '接続済み',
-    disconnected: '未接続',
-    connectionFailed: '接続に失敗しました',
-    refreshDevices: 'デバイスを更新',
-    refreshWindows: 'ウィンドウを更新',
-    refresh: 'デバイスを更新',
-    connect: '接続',
-    disconnect: '切断',
-    selectDevice: 'デバイスを選択してください',
-    selectWindow: 'ウィンドウを選択してください',
-    noDevices: 'デバイスが見つかりません',
-    noWindows: 'ウィンドウが見つかりません',
-    playcoverHint: 'PlayCover アプリのリッスンアドレスを入力',
-    lastSelected: '前回の選択 · クリックして検索',
-    savedDeviceNotFound:
-      '前回のデバイスが見つかりません。接続を確認するか、別のデバイスを選択してください',
-    savedWindowNotFound:
-      '前回のウィンドウが見つかりません。接続を確認するか、別のウィンドウを選択してください',
-    connectedLog: 'コントローラーに接続しました [{{name}}]',
-  },
-
-  // リソース
-  resource: {
-    title: 'リソースパック',
-    selectResource: 'リソースパックを選択',
-    loading: 'リソースを読み込み中...',
-    loaded: 'リソースを読み込みました',
-    loadFailed: 'リソースの読み込みに失敗しました',
-    loadResource: 'リソースを読み込む',
-    switchFailed: 'リソースの切り替えに失敗しました',
-    cannotSwitchWhileRunning: 'タスク実行中はリソースを切り替えられません',
-    hashMismatch:
-      'リソースの整合性チェックに失敗しました（期待値: {{expected}}、実際値: {{actual}}）。リソースパックの再ダウンロードをお勧めします。',
-    incompatibleController: '現在のコントローラーに対応していません',
-  },
-
-  // Connection
-  maa: {
-    initFailed: '初期化に失敗しました',
-    version: 'バージョン',
-    needConnection: '先にデバイスを接続してください',
-    needResource: '先にリソースを読み込んでください',
-  },
-
   // ログ
   logs: {
     title: '実行ログ',
@@ -415,16 +306,6 @@ export default {
     scrollToLogs: 'ログを表示',
     // ログメッセージ
     messages: {
-      // 接続メッセージ
-      connecting: '{{target}}に接続中...',
-      connected: '{{target}}に接続しました:',
-      connectFailed: '{{target}}接続に失敗しました:',
-      targetDevice: 'デバイス',
-      targetWindow: 'ウィンドウ',
-      // リソース読み込みメッセージ
-      loadingResource: 'リソースを読み込み中: {{name}}',
-      resourceLoaded: 'リソースを読み込みました: {{name}}',
-      resourceFailed: 'リソースの読み込みに失敗しました: {{name}}',
       // タスクメッセージ
       taskStarting: 'タスクを開始: {{name}}',
       taskSucceeded: 'タスクが完了しました: {{name}}',
@@ -432,14 +313,7 @@ export default {
       stopTask: 'タスクを停止',
       // スケジュールメッセージ
       scheduleStarting: 'スケジュール実行を開始 [{{policy}}] {{time}}',
-      scheduleCompensating: 'スケジュール補償実行 [{{policy}}] {{time}}（スリープ復帰後の補完）',
-      // Agent メッセージ
-      agentStarting: 'Agent を起動中...',
-      agentStarted: 'Agent が起動しました',
-      agentConnected: 'Agent が接続しました',
-      agentDisconnected: 'Agent が切断しました',
-      agentFailed: 'Agent の起動に失敗しました',
-      // ショートカットキー
+      scheduleCompensating: 'スケジュール補償実行 [{{policy}}] {{time}}（スリープ復帰後の補完）', // ショートカットキー
       hotkeyDetected: 'ショートカットキーを検出: {{combo}}（{{action}}）',
       hotkeyActionStart: 'タスク開始',
       hotkeyActionStop: 'タスク停止',
@@ -502,12 +376,6 @@ export default {
     exportLogsFailed: 'ログのエクスポートに失敗しました',
     devMode: '開発者モード',
     devModeHint: '有効にすると F5 キーで UI をリフレッシュできます',
-    saveDraw: 'デバッグ画像を保存',
-    saveDrawHint:
-      '認識と操作のデバッグ画像をログフォルダに保存します（再起動後は自動的にオフになります）',
-    tcpCompatMode: '通信互換モード',
-    tcpCompatModeHint:
-      'タスク開始後にアプリがすぐにクラッシュする場合は有効にしてください。この場合のみ使用し、それ以外は性能に影響します',
     webServerPort: 'Web サーバーポート',
     webServerPortHint:
       'Web サーバーのリッスンポートをカスタマイズ（デフォルト 12701、再起動後に反映）',
@@ -528,9 +396,6 @@ export default {
 
   // 新規ユーザーガイド
   onboarding: {
-    title: 'デバイスを接続',
-    message:
-      '右側の「接続設定」パネルでデバイスを選択し、リソースを読み込めば、タスクを実行する準備が整います。',
     addTaskTitle: 'タスクを追加',
     addTaskMessage:
       'ここをクリックして利用可能なタスクを確認し、必要なタスクをリストに追加しましょう。',
@@ -546,12 +411,6 @@ export default {
   instance: {
     defaultName: '設定',
   },
-
-  // 接続パネル
-  connection: {
-    title: '接続設定',
-  },
-
   // 最近閉じたタブ
   recentlyClosed: {
     title: '最近閉じたタブ',
@@ -692,8 +551,6 @@ export default {
     invalidInterface: 'interface.json の形式が無効です',
     invalidConfig: '設定ファイルの形式が無効です',
     taskNotFound: 'タスクが見つかりません',
-    controllerNotFound: 'コントローラーが見つかりません',
-    resourceNotFound: 'リソースパックが見つかりません',
   },
 
   // コンテキストメニュー
@@ -740,49 +597,15 @@ export default {
     selectAll: 'すべて選択',
     deselectAll: 'すべて解除',
     expandAllTasks: 'すべて展開',
-    collapseAllTasks: 'すべて折りたたむ',
-
-    // 接続パネルのコンテキストメニュー
-    refreshDevices: 'デバイス一覧を更新',
-    disconnect: '切断',
-
-    // 共通
+    collapseAllTasks: 'すべて折りたたむ', // 共通
     openFolder: 'フォルダを開く',
   },
-
-  // 権限プロンプト
-  permission: {
-    title: '管理者権限が必要です',
-    message:
-      '現在のコントローラーは、対象ウィンドウを操作するために管理者権限が必要です。管理者として再起動してください。',
-    hint: '再起動後、現在の設定は自動的に復元されます。',
-    restart: '管理者として再起動',
-    restarting: '再起動中...',
-  },
-
   // ローディング画面
   loadingScreen: {
     loadingInterface: 'interface.json を読み込み中...',
     loadFailed: '読み込みに失敗しました',
     retry: '再試行',
   },
-
-  // VC++ ランタイム
-  vcredist: {
-    title: 'ランタイムが見つかりません',
-    description: 'このアプリを正しく動作させるには、Microsoft Visual C++ ランタイムが必要です。',
-    downloading: 'ランタイムをダウンロード中...',
-    downloadFailed: 'ダウンロード失敗',
-    waitingInstall:
-      'インストールの完了を待っています。インストーラーでインストールを完了してください...',
-    retrying: '再読み込み中...',
-    success: 'ランタイムのインストールに成功しました！',
-    stillFailed:
-      'インストールは完了しましたが、読み込みに失敗しました。コンピュータを再起動してから再試行してください。',
-    restartHint: '問題が解決しない場合は、コンピュータを再起動してから再試行してください。',
-    retry: '再試行',
-  },
-
   // 接続切断（WebUI モード）
   connectionLost: {
     title: '接続が切断されました',

@@ -32,7 +32,7 @@ async function loadDriverFactory(): Promise<DriverFactory> {
 
 /**
  * 检查当前是否有任何模态弹窗（z-50 级别的 fixed 遮罩）正在显示。
- * 涵盖 WelcomeDialog、InstallConfirmModal、VCRedistModal、
+ * 涵盖 WelcomeDialog、InstallConfirmModal、
  * BadPathModal 等所有全局遮罩。
  */
 function hasActiveModal(): boolean {
@@ -48,14 +48,7 @@ function hasActiveModal(): boolean {
  */
 export function OnboardingOverlay() {
   const { t } = useTranslation();
-  const {
-    onboardingCompleted,
-    setOnboardingCompleted,
-    setShowAddTaskPanel,
-    instanceConnectionStatus,
-    instanceResourceLoaded,
-    activeInstanceId,
-  } = useAppStore();
+  const { onboardingCompleted, setOnboardingCompleted, setShowAddTaskPanel } = useAppStore();
 
   const driverRef = useRef<DriverInstance | null>(null);
   const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -67,23 +60,12 @@ export function OnboardingOverlay() {
   const startTour = useCallback(async () => {
     if (startedRef.current || onboardingCompleted) return;
 
-    const element = document.getElementById('connection-panel');
+    const element = document.getElementById('tab-bar-area');
     if (!element) return;
 
     startedRef.current = true;
 
     const steps: DriveStep[] = [
-      {
-        element: '#connection-panel',
-        popover: {
-          title: t('onboarding.title'),
-          description: t('onboarding.message'),
-          side: 'left',
-          align: 'start',
-          showButtons: ['next', 'close'],
-          nextBtnText: t('onboarding.next'),
-        },
-      },
       {
         element: '#tab-bar-area',
         popover: {
@@ -146,28 +128,6 @@ export function OnboardingOverlay() {
       log.warn('Failed to load onboarding driver:', err);
     }
   }, [onboardingCompleted, t, setOnboardingCompleted, setShowAddTaskPanel]);
-
-  // 监听连接状态，一旦用户成功连接设备并加载资源，自动关闭引导
-  useEffect(() => {
-    if (onboardingCompleted || !driverRef.current?.isActive()) return;
-
-    const currentInstanceId = activeInstanceId;
-    if (!currentInstanceId) return;
-
-    const isConnected = instanceConnectionStatus[currentInstanceId] === 'Connected';
-    const isResourceLoaded = instanceResourceLoaded[currentInstanceId];
-
-    if (isConnected && isResourceLoaded) {
-      driverRef.current?.destroy();
-      setOnboardingCompleted(true);
-    }
-  }, [
-    onboardingCompleted,
-    activeInstanceId,
-    instanceConnectionStatus,
-    instanceResourceLoaded,
-    setOnboardingCompleted,
-  ]);
 
   // 等待所有模态弹窗关闭后再启动引导
   useEffect(() => {

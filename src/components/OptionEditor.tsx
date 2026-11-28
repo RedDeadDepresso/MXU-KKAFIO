@@ -84,9 +84,24 @@ interface OrderedCaseRowProps {
   onToggle: () => void;
 }
 
-function OrderedCaseRow({ id, label, checked, rank, disabled, dragLabel, onToggle }: OrderedCaseRowProps) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
-    useSortable({ id, disabled });
+function OrderedCaseRow({
+  id,
+  label,
+  checked,
+  rank,
+  disabled,
+  dragLabel,
+  onToggle,
+}: OrderedCaseRowProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id, disabled });
   const style = {
     // Keep the dragged row on its vertical track
     transform: CSS.Transform.toString(transform ? { ...transform, x: 0 } : null),
@@ -114,7 +129,9 @@ function OrderedCaseRow({ id, label, checked, rank, disabled, dragLabel, onToggl
         title={dragLabel}
         className={clsx(
           'p-0.5 -ml-0.5 rounded touch-none text-text-muted',
-          disabled ? 'cursor-not-allowed' : 'cursor-grab hover:text-text-primary active:cursor-grabbing',
+          disabled
+            ? 'cursor-not-allowed'
+            : 'cursor-grab hover:text-text-primary active:cursor-grabbing',
         )}
         {...attributes}
         {...listeners}
@@ -361,7 +378,6 @@ function ClearFolderDialog({
   );
 }
 
-
 interface OptionEditorProps {
   instanceId: string;
   taskId: string;
@@ -371,13 +387,7 @@ interface OptionEditorProps {
   depth?: number;
   /** 是否禁用编辑（只读模式） */
   disabled?: boolean;
-  /** 是否继承父级不兼容状态 */
-  controllerIncompatible?: boolean;
-  /** 父级不兼容原因（用于嵌套提示文案） */
-  parentIncompatibilityReason?: IncompatibilityReason;
 }
-
-type IncompatibilityReason = 'controller' | 'resource';
 
 /** 显示带图标的标签（仅标签本身） */
 function OptionLabel({
@@ -401,48 +411,6 @@ function OptionLabel({
       <span className="text-sm text-text-secondary">{label}</span>
     </div>
   );
-}
-
-/** 显示带图标的标签 + 控制器不兼容警告提示 */
-function OptionLabelWithIncompatible({
-  label,
-  icon,
-  basePath,
-  incompatibleReason,
-}: {
-  label: string;
-  icon?: string;
-  basePath: string;
-  incompatibleReason?: string;
-}) {
-  return (
-    <div className="flex items-center gap-1.5">
-      <OptionLabel label={label} icon={icon} basePath={basePath} />
-      {incompatibleReason && (
-        <Tooltip content={incompatibleReason}>
-          <AlertCircle className="w-3.5 h-3.5 text-warning flex-shrink-0" />
-        </Tooltip>
-      )}
-    </div>
-  );
-}
-
-function isOptionControllerIncompatible(
-  optionDef: OptionDefinition | null | undefined,
-  controllerName: string | undefined,
-): boolean {
-  if (!optionDef?.controller || optionDef.controller.length === 0) return false;
-  if (!controllerName) return false;
-  return !optionDef.controller.includes(controllerName);
-}
-
-function isOptionResourceIncompatible(
-  optionDef: OptionDefinition | null | undefined,
-  resourceName: string | undefined,
-): boolean {
-  if (!optionDef?.resource || optionDef.resource.length === 0) return false;
-  if (!resourceName) return false;
-  return !optionDef.resource.includes(resourceName);
 }
 
 /** 显示选项描述文本（支持文件/URL/直接文本，以及 Markdown/HTML 和本地图片） */
@@ -633,8 +601,6 @@ export function OptionEditor({
   value,
   depth = 0,
   disabled = false,
-  controllerIncompatible = false,
-  parentIncompatibilityReason,
 }: OptionEditorProps) {
   const { t } = useTranslation();
   const {
@@ -659,11 +625,6 @@ export function OptionEditor({
     const task = instance?.selectedTasks.find((t) => t.id === taskId);
     return task?.optionValues || {};
   }, [instances, instanceId, taskId]);
-  const instance = useMemo(
-    () => instances.find((item) => item.id === instanceId),
-    [instances, instanceId],
-  );
-
   if (!optionDef) return null;
 
   const langKey = getInterfaceLangKey(language);
@@ -677,30 +638,6 @@ export function OptionEditor({
       : undefined
     : resolveI18nText(optionDef.description, langKey);
   const translations = interfaceTranslations[langKey];
-  const currentControllerName = instance?.controllerName || projectInterface?.controller?.[0]?.name;
-  const currentResourceName = instance?.resourceName || projectInterface?.resource?.[0]?.name;
-  const selfControllerIncompatible = isOptionControllerIncompatible(
-    optionDef,
-    currentControllerName,
-  );
-  const selfResourceIncompatible = isOptionResourceIncompatible(optionDef, currentResourceName);
-  const isOptionIncompatible =
-    controllerIncompatible || selfControllerIncompatible || selfResourceIncompatible;
-  const incompatibleReasonType: IncompatibilityReason | undefined = selfControllerIncompatible
-    ? 'controller'
-    : selfResourceIncompatible
-      ? 'resource'
-      : controllerIncompatible
-        ? parentIncompatibilityReason
-        : undefined;
-  const incompatibleReason =
-    incompatibleReasonType === 'controller'
-      ? t('optionEditor.incompatibleController')
-      : incompatibleReasonType === 'resource'
-        ? t('optionEditor.incompatibleResource')
-        : undefined;
-  const effectiveDisabled = disabled || isOptionIncompatible;
-
   // 获取当前选中的 case（用于渲染嵌套选项）
   const getSelectedCase = (): CaseItem | undefined => {
     if (optionDef.type === 'switch') {
@@ -724,7 +661,7 @@ export function OptionEditor({
   if (optionDef.type === 'switch') {
     const isChecked = value?.type === 'switch' ? value.value : false;
     const handleToggleSwitch = () => {
-      if (effectiveDisabled) return;
+      if (disabled) return;
       setTaskOptionValue(instanceId, taskId, optionKey, {
         type: 'switch',
         value: !isChecked,
@@ -743,9 +680,8 @@ export function OptionEditor({
         <div
           className={clsx(
             'flex items-center justify-between gap-3 rounded-md px-2 py-1.5 -mx-2 transition-colors',
-            !effectiveDisabled && 'cursor-pointer hover:bg-bg-hover',
-            effectiveDisabled && 'cursor-not-allowed',
-            isOptionIncompatible && 'opacity-60',
+            !disabled && 'cursor-pointer hover:bg-bg-hover',
+            disabled && 'cursor-not-allowed',
           )}
           onClick={(e) => {
             if ((e.target as HTMLElement).closest('a')) return;
@@ -753,17 +689,12 @@ export function OptionEditor({
           }}
           onKeyDown={handleSwitchRowKeyDown}
           role="switch"
-          tabIndex={effectiveDisabled ? -1 : 0}
+          tabIndex={disabled ? -1 : 0}
           aria-checked={isChecked}
-          aria-disabled={effectiveDisabled}
+          aria-disabled={disabled}
         >
           <div className="min-w-0 flex-1 max-w-[60%]">
-            <OptionLabelWithIncompatible
-              label={optionLabel}
-              icon={optionDef.icon}
-              basePath={basePath}
-              incompatibleReason={incompatibleReason}
-            />
+            <OptionLabel label={optionLabel} icon={optionDef.icon} basePath={basePath} />
             <OptionDescription
               description={optionDescription}
               basePath={basePath}
@@ -774,7 +705,7 @@ export function OptionEditor({
             <SwitchButton
               value={isChecked}
               onChange={handleToggleSwitch}
-              disabled={effectiveDisabled}
+              disabled={disabled}
               tabIndex={-1}
             />
           </div>
@@ -790,9 +721,7 @@ export function OptionEditor({
                 optionKey={nestedKey}
                 value={allOptionValues[nestedKey]}
                 depth={depth + 1}
-                disabled={effectiveDisabled}
-                controllerIncompatible={isOptionIncompatible}
-                parentIncompatibilityReason={incompatibleReasonType}
+                disabled={disabled}
               />
             ))}
           </div>
@@ -807,19 +736,8 @@ export function OptionEditor({
       value?.type === 'checkbox' ? value.caseNames : optionDef.default_case || [];
 
     return (
-      <div
-        className={clsx(
-          'space-y-3',
-          depth > 0 && 'ml-4 pl-3 border-l-2 border-border',
-          isOptionIncompatible && 'opacity-60',
-        )}
-      >
-        <OptionLabelWithIncompatible
-          label={optionLabel}
-          icon={optionDef.icon}
-          basePath={basePath}
-          incompatibleReason={incompatibleReason}
-        />
+      <div className={clsx('space-y-3', depth > 0 && 'ml-4 pl-3 border-l-2 border-border')}>
+        <OptionLabel label={optionLabel} icon={optionDef.icon} basePath={basePath} />
         <OptionDescription
           description={optionDescription}
           basePath={basePath}
@@ -836,7 +754,7 @@ export function OptionEditor({
                 key={caseItem.name}
                 type="button"
                 onClick={() => {
-                  if (effectiveDisabled) return;
+                  if (disabled) return;
                   const newCases = isChecked
                     ? selectedCases.filter((n) => n !== caseItem.name)
                     : [...selectedCases, caseItem.name];
@@ -845,13 +763,13 @@ export function OptionEditor({
                     caseNames: newCases,
                   });
                 }}
-                disabled={effectiveDisabled}
+                disabled={disabled}
                 className={clsx(
                   'px-2 py-1.5 text-xs rounded border transition-colors truncate',
                   isChecked
                     ? 'bg-accent text-white border-accent'
                     : 'bg-bg-primary text-text-secondary border-border hover:border-accent hover:text-accent',
-                  effectiveDisabled && 'opacity-60 cursor-not-allowed',
+                  disabled && 'opacity-60 cursor-not-allowed',
                 )}
                 title={caseLabel}
               >
@@ -875,19 +793,8 @@ export function OptionEditor({
     }
 
     return (
-      <div
-        className={clsx(
-          'space-y-3',
-          depth > 0 && 'ml-4 pl-3 border-l-2 border-border',
-          isOptionIncompatible && 'opacity-60',
-        )}
-      >
-        <OptionLabelWithIncompatible
-          label={optionLabel}
-          icon={optionDef.icon}
-          basePath={basePath}
-          incompatibleReason={incompatibleReason}
-        />
+      <div className={clsx('space-y-3', depth > 0 && 'ml-4 pl-3 border-l-2 border-border')}>
+        <OptionLabel label={optionLabel} icon={optionDef.icon} basePath={basePath} />
         <OptionDescription
           description={optionDescription}
           basePath={basePath}
@@ -897,7 +804,7 @@ export function OptionEditor({
           order={order}
           checked={checked}
           labels={labels}
-          disabled={effectiveDisabled}
+          disabled={disabled}
           dragLabel={t('optionEditor.dragToReorder')}
           onChange={(nextOrder, nextChecked) =>
             setTaskOptionValue(instanceId, taskId, optionKey, {
@@ -916,20 +823,9 @@ export function OptionEditor({
     const inputValues = value?.type === 'input' ? value.values : {};
 
     return (
-      <div
-        className={clsx(
-          'space-y-3',
-          depth > 0 && 'ml-4 pl-3 border-l-2 border-border',
-          isOptionIncompatible && 'opacity-60',
-        )}
-      >
+      <div className={clsx('space-y-3', depth > 0 && 'ml-4 pl-3 border-l-2 border-border')}>
         <div className="max-w-[60%]">
-          <OptionLabelWithIncompatible
-            label={optionLabel}
-            icon={optionDef.icon}
-            basePath={basePath}
-            incompatibleReason={incompatibleReason}
-          />
+          <OptionLabel label={optionLabel} icon={optionDef.icon} basePath={basePath} />
           <OptionDescription
             description={optionDescription}
             basePath={basePath}
@@ -945,7 +841,7 @@ export function OptionEditor({
               input={input}
               value={inputValue}
               onChange={(newVal) => {
-                if (effectiveDisabled) return;
+                if (disabled) return;
                 setTaskOptionValue(instanceId, taskId, optionKey, {
                   type: 'input',
                   values: { ...inputValues, [input.name]: newVal },
@@ -954,7 +850,7 @@ export function OptionEditor({
               langKey={langKey}
               resolveI18nText={resolveI18nText}
               basePath={basePath}
-              disabled={effectiveDisabled}
+              disabled={disabled}
               isMxuOption={isMxuOption}
               t={t}
             />
@@ -970,16 +866,18 @@ export function OptionEditor({
     const [showClearDialog, setShowClearDialog] = useState(false);
 
     const setPath = (p: string) => {
-      if (!effectiveDisabled) setTaskOptionValue(instanceId, taskId, optionKey, { type: 'folder', path: p });
+      if (!disabled) setTaskOptionValue(instanceId, taskId, optionKey, { type: 'folder', path: p });
     };
 
     const handleBrowse = async () => {
-      if (effectiveDisabled) return;
+      if (disabled) return;
       try {
         const { open } = await import('@tauri-apps/plugin-dialog');
         const selected = await open({ directory: true, multiple: false });
         if (typeof selected === 'string' && selected) setPath(selected);
-      } catch { /* cancelled */ }
+      } catch {
+        /* cancelled */
+      }
     };
 
     const handleShowInExplorer = async () => {
@@ -987,7 +885,9 @@ export function OptionEditor({
       try {
         const { invoke } = await import('@tauri-apps/api/core');
         await invoke('open_file', { filePath: folderPath });
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     };
 
     const handleClearConfirm = async (deleteFolder: boolean) => {
@@ -1004,7 +904,10 @@ export function OptionEditor({
         if (!result.ok) {
           toast.error(`Failed to send to Recycle Bin:\n${result.error}`, { id: toastId });
         } else {
-          toast.success(deleteFolder ? 'Folder sent to Recycle Bin' : 'Folder contents sent to Recycle Bin', { id: toastId });
+          toast.success(
+            deleteFolder ? 'Folder sent to Recycle Bin' : 'Folder contents sent to Recycle Bin',
+            { id: toastId },
+          );
           if (deleteFolder) setPath('');
         }
       } catch (e) {
@@ -1020,26 +923,30 @@ export function OptionEditor({
       },
       {
         label: t('options.folder.browse', 'Browse…'),
-        disabled: effectiveDisabled,
+        disabled: disabled,
         onClick: handleBrowse,
       },
       {
         label: t('options.folder.clear', 'Clear contents…'),
-        disabled: effectiveDisabled || !folderPath,
+        disabled: disabled || !folderPath,
         danger: true,
         onClick: () => setShowClearDialog(true),
       },
     ];
 
     return (
-      <div className={clsx('space-y-1.5', depth > 0 && 'ml-4 pl-3 border-l-2 border-border', isOptionIncompatible && 'opacity-60')}>
-        <OptionLabelWithIncompatible label={optionLabel} icon={optionDef.icon} basePath={basePath} incompatibleReason={incompatibleReason} />
-        <OptionDescription description={optionDescription} basePath={basePath} translations={translations} />
+      <div className={clsx('space-y-1.5', depth > 0 && 'ml-4 pl-3 border-l-2 border-border')}>
+        <OptionLabel label={optionLabel} icon={optionDef.icon} basePath={basePath} />
+        <OptionDescription
+          description={optionDescription}
+          basePath={basePath}
+          translations={translations}
+        />
         <FolderInput
           value={folderPath}
           onChange={setPath}
           placeholder={optionDef.placeholder ?? t('options.folder.placeholder', 'Select a folder…')}
-          disabled={effectiveDisabled}
+          disabled={disabled}
           menuItems={menuItems}
         />
         {showClearDialog && folderPath && (
@@ -1055,47 +962,60 @@ export function OptionEditor({
 
   // ── FileList 类型 ─────────────────────────────────────────────────────────
   if (optionDef.type === 'file_list') {
-    const filePaths: string[] = value?.type === 'file_list' ? value.paths : (optionDef.default ?? []);
+    const filePaths: string[] =
+      value?.type === 'file_list' ? value.paths : (optionDef.default ?? []);
 
     const setFiles = (paths: string[]) => {
       setTaskOptionValue(instanceId, taskId, optionKey, { type: 'file_list', paths });
     };
 
     const handleAdd = async () => {
-      if (effectiveDisabled) return;
+      if (disabled) return;
       try {
         const { open } = await import('@tauri-apps/plugin-dialog');
         const filterName = optionDef.file_filter?.replace(/\s*\(.*\)/, '') ?? 'Files';
-        const exts = (optionDef.file_filter?.match(/\*\.(\w+)/g) ?? []).map((e) => e.replace('*.', ''));
+        const exts = (optionDef.file_filter?.match(/\*\.(\w+)/g) ?? []).map((e) =>
+          e.replace('*.', ''),
+        );
         const selected = await open({
           multiple: true,
           filters: exts.length ? [{ name: filterName, extensions: exts }] : undefined,
         });
-        const newPaths = (Array.isArray(selected) ? selected : selected ? [selected] : []) as string[];
+        const newPaths = (
+          Array.isArray(selected) ? selected : selected ? [selected] : []
+        ) as string[];
         setFiles([...filePaths, ...newPaths.filter((p) => !filePaths.includes(p))]);
-      } catch { /* cancelled */ }
+      } catch {
+        /* cancelled */
+      }
     };
 
     return (
-      <div className={clsx('space-y-1.5', depth > 0 && 'ml-4 pl-3 border-l-2 border-border', isOptionIncompatible && 'opacity-60')}>
+      <div className={clsx('space-y-1.5', depth > 0 && 'ml-4 pl-3 border-l-2 border-border')}>
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <OptionLabelWithIncompatible label={optionLabel} icon={optionDef.icon} basePath={basePath} incompatibleReason={incompatibleReason} />
-            <OptionDescription description={optionDescription} basePath={basePath} translations={translations} />
+            <OptionLabel label={optionLabel} icon={optionDef.icon} basePath={basePath} />
+            <OptionDescription
+              description={optionDescription}
+              basePath={basePath}
+              translations={translations}
+            />
           </div>
           <div className="flex gap-1.5 flex-shrink-0">
             <button
               type="button"
               onClick={handleAdd}
-              disabled={effectiveDisabled}
+              disabled={disabled}
               className="px-2.5 py-1 rounded-md bg-accent text-white text-xs font-medium hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {t('options.fileList.add', 'Add…')}
             </button>
             <button
               type="button"
-              onClick={() => { if (!effectiveDisabled) setFiles([]); }}
-              disabled={effectiveDisabled || filePaths.length === 0}
+              onClick={() => {
+                if (!disabled) setFiles([]);
+              }}
+              disabled={disabled || filePaths.length === 0}
               className="px-2.5 py-1 rounded-md bg-bg-tertiary border border-border text-xs text-text-secondary hover:bg-bg-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {t('options.fileList.clearAll', 'Clear All')}
@@ -1109,7 +1029,10 @@ export function OptionEditor({
         ) : (
           <div className="rounded-md border border-border divide-y divide-border overflow-hidden">
             {filePaths.map((p) => (
-              <div key={p} className="flex items-center gap-2 px-2.5 py-1.5 group hover:bg-bg-hover">
+              <div
+                key={p}
+                className="flex items-center gap-2 px-2.5 py-1.5 group hover:bg-bg-hover"
+              >
                 {/* Show only the filename; full path visible via native tooltip on hover */}
                 <span
                   className="flex-1 min-w-0 text-xs text-text-secondary font-mono truncate"
@@ -1119,8 +1042,10 @@ export function OptionEditor({
                 </span>
                 <button
                   type="button"
-                  onClick={() => { if (!effectiveDisabled) setFiles(filePaths.filter((x) => x !== p)); }}
-                  disabled={effectiveDisabled}
+                  onClick={() => {
+                    if (!disabled) setFiles(filePaths.filter((x) => x !== p));
+                  }}
+                  disabled={disabled}
                   className="flex-shrink-0 w-5 h-5 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 text-text-muted hover:text-error hover:bg-error/10 transition-all text-xs disabled:pointer-events-none"
                   aria-label="Remove"
                 >
@@ -1139,27 +1064,31 @@ export function OptionEditor({
     const text = value?.type === 'textarea' ? value.text : (optionDef.default ?? '');
 
     const setText = (newText: string) => {
-      if (!effectiveDisabled) setTaskOptionValue(instanceId, taskId, optionKey, { type: 'textarea', text: newText });
+      if (!disabled)
+        setTaskOptionValue(instanceId, taskId, optionKey, { type: 'textarea', text: newText });
     };
 
     return (
-      <div className={clsx('space-y-1.5', depth > 0 && 'ml-4 pl-3 border-l-2 border-border', isOptionIncompatible && 'opacity-60')}>
+      <div className={clsx('space-y-1.5', depth > 0 && 'ml-4 pl-3 border-l-2 border-border')}>
         <div>
-          <OptionLabelWithIncompatible label={optionLabel} icon={optionDef.icon} basePath={basePath} incompatibleReason={incompatibleReason} />
-          <OptionDescription description={optionDescription} basePath={basePath} translations={translations} />
+          <OptionLabel label={optionLabel} icon={optionDef.icon} basePath={basePath} />
+          <OptionDescription
+            description={optionDescription}
+            basePath={basePath}
+            translations={translations}
+          />
         </div>
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={optionDef.placeholder ?? ''}
-          disabled={effectiveDisabled}
+          disabled={disabled}
           rows={6}
           className="w-full px-3 py-2 rounded-md bg-bg-primary border border-border text-sm text-text-primary placeholder:text-text-muted font-mono resize-y focus:outline-none focus:ring-1 focus:ring-accent disabled:opacity-50 disabled:cursor-not-allowed"
         />
       </div>
     );
   }
-
 
   // Select 类型 (默认)
   const selectedCaseName =
@@ -1170,21 +1099,10 @@ export function OptionEditor({
   const SelectComponent = useComboBox ? OptionSelectComboBox : OptionSelectDropdown;
 
   return (
-    <div
-      className={clsx(
-        'space-y-3',
-        depth > 0 && 'ml-4 pl-3 border-l-2 border-border',
-        isOptionIncompatible && 'opacity-60',
-      )}
-    >
+    <div className={clsx('space-y-3', depth > 0 && 'ml-4 pl-3 border-l-2 border-border')}>
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1 max-w-[60%]">
-          <OptionLabelWithIncompatible
-            label={optionLabel}
-            icon={optionDef.icon}
-            basePath={basePath}
-            incompatibleReason={incompatibleReason}
-          />
+          <OptionLabel label={optionLabel} icon={optionDef.icon} basePath={basePath} />
           <OptionDescription
             description={optionDescription}
             basePath={basePath}
@@ -1194,7 +1112,7 @@ export function OptionEditor({
         <SelectComponent
           className="w-[30%] flex-shrink-0 ml-auto"
           value={selectedCaseName}
-          disabled={effectiveDisabled}
+          disabled={disabled}
           basePath={basePath}
           options={optionDef.cases.map((caseItem) => {
             const label = isMxuOption
@@ -1207,7 +1125,7 @@ export function OptionEditor({
             };
           })}
           onChange={(next) => {
-            if (effectiveDisabled) return;
+            if (disabled) return;
             setTaskOptionValue(instanceId, taskId, optionKey, {
               type: 'select',
               caseName: next,
@@ -1226,9 +1144,7 @@ export function OptionEditor({
               optionKey={nestedKey}
               value={allOptionValues[nestedKey]}
               depth={depth + 1}
-              disabled={effectiveDisabled}
-              controllerIncompatible={isOptionIncompatible}
-              parentIncompatibilityReason={incompatibleReasonType}
+              disabled={disabled}
             />
           ))}
         </div>
@@ -1688,7 +1604,6 @@ interface SwitchGridItemData {
   label: string;
   description?: string;
   isChecked: boolean;
-  controllerIncompatible?: boolean;
 }
 
 interface SwitchGridProps {
@@ -1701,7 +1616,6 @@ interface SwitchGridProps {
 /** Switch 网格组件：用于显示多个无子选项的 switch */
 export function SwitchGrid({ instanceId, taskId, items, disabled = false }: SwitchGridProps) {
   const { setTaskOptionValue } = useAppStore();
-  const { t } = useTranslation();
 
   const handleToggle = (optionKey: string, currentValue: boolean, itemDisabled: boolean) => {
     if (disabled || itemDisabled) return;
@@ -1714,14 +1628,9 @@ export function SwitchGrid({ instanceId, taskId, items, disabled = false }: Swit
   return (
     <div className="grid grid-cols-4 gap-1">
       {items.map((item) => {
-        const itemDisabled = disabled || !!item.controllerIncompatible;
-        const tooltipContent = item.controllerIncompatible
-          ? item.description
-            ? `${t('optionEditor.incompatibleController')} — ${item.description}`
-            : t('optionEditor.incompatibleController')
-          : item.description;
+        const itemDisabled = disabled;
         return (
-          <Tooltip key={item.optionKey} content={tooltipContent}>
+          <Tooltip key={item.optionKey} content={item.description}>
             <button
               type="button"
               onClick={() => handleToggle(item.optionKey, item.isChecked, itemDisabled)}

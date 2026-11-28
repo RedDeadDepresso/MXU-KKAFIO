@@ -21,7 +21,7 @@ pub fn log_to_stdout(message: String) {
 }
 
 /// Resolve the on-disk path used to persist a given instance's runtime log
-/// (kkafio subprocess output, MAA callback lines, etc.). Lives alongside the
+/// (kkafio subprocess output). Lives alongside the
 /// app's own `.log` files in `debug/`, so `export_logs`'s existing directory
 /// scan picks it up automatically.
 pub(crate) fn runtime_log_path(instance_id: &str) -> Result<PathBuf, String> {

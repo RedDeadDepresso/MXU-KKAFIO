@@ -203,33 +203,6 @@ export default {
     stopTasks: 'Stop Tasks',
     startingTasks: 'Starting...',
     stoppingTasks: 'Stopping...',
-    tasksSkippedDueToIncompatibility: '{{count}} incompatible task(s) skipped',
-    taskSkippedController: 'Task "{{taskName}}" does not support current controller',
-    taskSkippedResource: 'Task "{{taskName}}" does not support current resource',
-    noCompatibleTasks: 'No tasks compatible with current controller and resource',
-    // Auto connect
-    autoConnect: {
-      searching: 'Searching devices...',
-      searchingWindow: 'Searching windows...',
-      connecting: 'Connecting device...',
-      connectingWindow: 'Connecting window...',
-      loadingResource: 'Loading resource...',
-      deviceNotFound: 'Device not found: {{name}}',
-      windowNotFound: 'Window not found: {{name}}',
-      noSavedDevice: 'No saved device configuration',
-      noDeviceFound: 'No devices found',
-      noWindowFound: 'No windows found',
-      connectFailed: 'Auto connect failed',
-      autoSelectedDevice:
-        'No device was previously selected. Automatically matched "{{name}}". To change, select manually in Connection Settings — your choice will be remembered next time.',
-      autoSelectedWindow:
-        'No window was previously selected. Automatically matched "{{name}}". To change, select manually in Connection Settings — your choice will be remembered next time.',
-      resourceFailed: 'Resource loading failed',
-      startFailed: 'Failed to start tasks',
-      agentStartParams: 'Agent #{{index}} start params: {{cmd}}  (cwd: {{cwd}})',
-      needConfig:
-        'Please connect device and load resource first, or save device config in connection panel',
-    },
   },
 
   // Task item
@@ -254,18 +227,6 @@ export default {
     loadedFromFile: 'Content loaded from local file',
     loadedFromUrl: 'Content loaded from URL',
     loadDescriptionFailed: 'Failed to load',
-    // Task run status
-    status: {
-      idle: 'Not started',
-      pending: 'Pending',
-      running: 'Running',
-      succeeded: 'Completed',
-      failed: 'Failed',
-    },
-    // Task compatibility
-    incompatibleController: 'Not supported by current controller',
-    incompatibleResource: 'Not supported by current resource',
-    supportedControllers: 'Only: {{controllers}}',
   },
 
   // Options
@@ -294,25 +255,12 @@ export default {
     useCmdHint:
       'When enabled, launches the program via cmd /c to detach from the current process tree. Some games may detect the process tree (Windows only)',
     preActionSkipped: 'Pre-program {{name}} is already running, skipped',
-    waitingForDevice: 'Waiting for device to be ready...',
-    waitingForWindow: 'Waiting for window to be ready...',
-    waitingForDeviceNamed: 'Waiting for device "{{name}}" to be ready...',
-    waitingForWindowNamed: 'Waiting for window "{{name}}" to be ready...',
-    waitingForAnyDevice:
-      'Waiting for any matching device to appear. If this is not the target device, please select manually in Connection Settings before starting.',
-    waitingForAnyWindow:
-      'Waiting for any matching window to appear. If this is not the target window, please select manually in Connection Settings before starting.',
-    deviceReady: 'Device is ready',
-    windowReady: 'Window is ready',
-    deviceWaitTimeout: 'Device wait timeout',
-    windowWaitTimeout: 'Window wait timeout',
-    preActionStarting: 'Running pre-program...',
+    tionStarting: 'Running pre-program...',
     preActionStartingNamed: 'Running pre-program: {{name}}...',
     preActionCompleted: 'Pre-program completed',
     preActionCompletedNamed: 'Pre-program {{name}} completed',
     preActionFailed: 'Pre-program failed: {{error}}',
     preActionExitCode: 'Pre-program exit code: {{code}}',
-    preActionConnectDelay: 'Waiting {{seconds}} seconds before connecting...',
     autoPreActionName: '▶️ Launch {{name}}',
     autoPreActionAdded: 'Auto-added pre-action: {{name}} (disabled by default)',
     removeConfirmTitle: 'Delete pre-action',
@@ -328,8 +276,6 @@ export default {
     loadDescriptionFailed: 'Failed to load',
     searchPlaceholder: 'Search options...',
     noMatchingOptions: 'No matching options',
-    incompatibleController: 'Not supported by current controller',
-    incompatibleResource: 'Not supported by current resource',
   },
 
   // Preset
@@ -350,59 +296,6 @@ export default {
     exportShareFooter:
       '👆 Copy this message, open {{projectName}}, create a new tab, and tap "Import Config" to use it instantly',
   },
-
-  // Controller
-  controller: {
-    title: 'Controller',
-    selectController: 'Select Controller',
-    adb: 'Android Device',
-    win32: 'Windows Window',
-    wlroots: 'WlRoots (Linux)',
-    playcover: 'PlayCover (macOS)',
-    gamepad: 'Gamepad',
-    connecting: 'Connecting...',
-    connected: 'Connected',
-    disconnected: 'Disconnected',
-    connectionFailed: 'Connection failed',
-    refreshDevices: 'Refresh Devices',
-    refreshWindows: 'Refresh Windows',
-    refresh: 'Refresh Devices',
-    connect: 'Connect',
-    disconnect: 'Disconnect',
-    selectDevice: 'Select a device',
-    selectWindow: 'Select a window',
-    noDevices: 'No devices found',
-    noWindows: 'No windows found',
-    playcoverHint: 'Enter PlayCover app listen address',
-    lastSelected: 'Last selected · Click to search',
-    savedDeviceNotFound: 'Previous device not found, please check connection or select another',
-    savedWindowNotFound: 'Previous window not found, please check connection or select another',
-    connectedLog: 'Connected controller [{{name}}]',
-  },
-
-  // Resource
-  resource: {
-    title: 'Resource',
-    selectResource: 'Select Resource',
-    loading: 'Loading resource...',
-    loaded: 'Resource loaded',
-    loadFailed: 'Failed to load resource',
-    loadResource: 'Load Resource',
-    switchFailed: 'Failed to switch resource',
-    cannotSwitchWhileRunning: 'Cannot switch resource while tasks are running',
-    hashMismatch:
-      'Resource integrity check failed (expected: {{expected}}, actual: {{actual}}). Consider re-downloading the resource package.',
-    incompatibleController: 'Not supported by current controller',
-  },
-
-  // Connection
-  maa: {
-    initFailed: 'Initialization failed',
-    version: 'Version',
-    needConnection: 'Please connect a device first',
-    needResource: 'Please load resources first',
-  },
-
   // Logs
   logs: {
     title: 'Logs',
@@ -414,16 +307,6 @@ export default {
     scrollToLogs: 'View logs',
     // Log messages
     messages: {
-      // Connection messages
-      connecting: 'Connecting to {{target}}...',
-      connected: '{{target}} connected:',
-      connectFailed: '{{target}} connection failed:',
-      targetDevice: 'device',
-      targetWindow: 'window',
-      // Resource loading messages
-      loadingResource: 'Loading resource: {{name}}',
-      resourceLoaded: 'Resource loaded: {{name}}',
-      resourceFailed: 'Resource load failed: {{name}}',
       // Task messages
       taskStarting: 'Task started: {{name}}',
       taskSucceeded: 'Task completed: {{name}}',
@@ -432,14 +315,7 @@ export default {
       // Schedule messages
       scheduleStarting: 'Scheduled execution started [{{policy}}] {{time}}',
       scheduleCompensating:
-        'Compensated scheduled execution [{{policy}}] {{time}} (triggered after sleep/wake)',
-      // Agent messages
-      agentStarting: 'Agent starting...',
-      agentStarted: 'Agent started',
-      agentConnected: 'Agent connected',
-      agentDisconnected: 'Agent disconnected',
-      agentFailed: 'Agent start failed',
-      // Hotkeys
+        'Compensated scheduled execution [{{policy}}] {{time}} (triggered after sleep/wake)', // Hotkeys
       hotkeyDetected: 'Hotkey detected: {{combo}} ({{action}})',
       hotkeyActionStart: 'Start tasks',
       hotkeyActionStop: 'Stop tasks',
@@ -503,12 +379,6 @@ export default {
     exportLogsFailed: 'Failed to export logs',
     devMode: 'Developer Mode',
     devModeHint: 'Allow pressing F5 to refresh UI when enabled',
-    saveDraw: 'Save Debug Images',
-    saveDrawHint:
-      'Save recognition and action debug images to log directory (auto-disabled on restart)',
-    tcpCompatMode: 'Communication Compat Mode',
-    tcpCompatModeHint:
-      'Try enabling this if the app crashes immediately after starting tasks. Only use in this case, as it may reduce performance',
     webServerPort: 'Web Server Port',
     webServerPortHint: 'Custom Web server listening port (default 12701, restart required)',
     allowLanAccess: 'Allow LAN Access',
@@ -528,9 +398,6 @@ export default {
 
   // Onboarding
   onboarding: {
-    title: 'Connect a Device',
-    message:
-      'Select a device and load resources in the "Connection Settings" panel on the right — once done, you\'re ready to run tasks.',
     addTaskTitle: 'Add Tasks',
     addTaskMessage: 'Click here to browse available tasks and add the ones you need to the list.',
     tabBarTitle: 'Manage Configurations',
@@ -545,12 +412,6 @@ export default {
   instance: {
     defaultName: 'Config 1',
   },
-
-  // Connection panel
-  connection: {
-    title: 'Connection Settings',
-  },
-
   // Recently Closed
   recentlyClosed: {
     title: 'Recently Closed',
@@ -689,8 +550,6 @@ export default {
     invalidInterface: 'Invalid interface.json format',
     invalidConfig: 'Invalid configuration file format',
     taskNotFound: 'Task not found',
-    controllerNotFound: 'Controller not found',
-    resourceNotFound: 'Resource not found',
   },
 
   // Context Menu
@@ -737,49 +596,15 @@ export default {
     selectAll: 'Select All Tasks',
     deselectAll: 'Deselect All',
     expandAllTasks: 'Expand All',
-    collapseAllTasks: 'Collapse All',
-
-    // Connection panel context menu
-    refreshDevices: 'Refresh Device List',
-    disconnect: 'Disconnect',
-
-    // Common
+    collapseAllTasks: 'Collapse All', // Common
     openFolder: 'Open Containing Folder',
   },
-
-  // Permission prompt
-  permission: {
-    title: 'Administrator Privileges Required',
-    message:
-      'The current controller requires administrator privileges to interact with the target window. Please restart the application as administrator.',
-    hint: 'Your current configuration will be restored after restart.',
-    restart: 'Restart as Administrator',
-    restarting: 'Restarting...',
-  },
-
   // Loading screen
   loadingScreen: {
     loadingInterface: 'Loading interface.json...',
     loadFailed: 'Loading Failed',
     retry: 'Retry',
   },
-
-  // VC++ Runtime
-  vcredist: {
-    title: 'Missing Runtime',
-    description: 'This app requires Microsoft Visual C++ Runtime to work properly.',
-    downloading: 'Downloading runtime...',
-    downloadFailed: 'Download Failed',
-    waitingInstall:
-      'Waiting for installation. Please complete the installation in the installer window...',
-    retrying: 'Reloading...',
-    success: 'Runtime installed successfully!',
-    stillFailed:
-      'Installation complete, but loading still failed. Please restart your computer and try again.',
-    restartHint: 'If the problem persists, please restart your computer and try again.',
-    retry: 'Retry',
-  },
-
   // Connection lost (WebUI mode)
   connectionLost: {
     title: 'Connection Lost',

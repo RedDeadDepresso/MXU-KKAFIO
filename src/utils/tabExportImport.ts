@@ -6,8 +6,6 @@ const PROTOCOL_SEGMENT = 'tab-sharing';
 const CURRENT_VERSION = 'v1';
 
 export interface TabExportPayload {
-  controllerName?: string;
-  resourceName?: string;
   selectedTasks: SavedTask[];
   preActions?: ActionConfig[];
 }
@@ -52,8 +50,6 @@ interface WireAction {
 }
 
 interface WirePayload {
-  cn?: string; // controllerName
-  rn?: string; // resourceName
   t: WireTask[]; // selectedTasks
   pa?: WireAction[]; // preActions
 }
@@ -114,8 +110,6 @@ function encodePayload(payload: TabExportPayload): WirePayload {
   const wire: WirePayload = {
     t: payload.selectedTasks.map(encodeTask),
   };
-  if (payload.controllerName !== undefined) wire.cn = payload.controllerName;
-  if (payload.resourceName !== undefined) wire.rn = payload.resourceName;
   if (payload.preActions?.length) wire.pa = payload.preActions.map(encodeAction);
   return wire;
 }
@@ -176,8 +170,6 @@ function decodeAction(w: WireAction): ActionConfig {
 
 function decodePayload(wire: WirePayload): TabExportPayload {
   return {
-    controllerName: wire.cn,
-    resourceName: wire.rn,
     selectedTasks: wire.t.map(decodeTask),
     preActions: wire.pa?.map(decodeAction),
   };
@@ -267,8 +259,6 @@ export async function exportTabConfig(
   footer?: string,
 ): Promise<void> {
   const payload: TabExportPayload = {
-    controllerName: instance.controllerName,
-    resourceName: instance.resourceName,
     selectedTasks: instance.selectedTasks.map((t) => ({
       id: t.id,
       taskName: t.taskName,

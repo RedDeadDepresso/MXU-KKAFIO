@@ -17,7 +17,7 @@ import type {
 export interface MxuSpecialTaskDefinition {
   /** 任务唯一标识符，如 '__MXU_SLEEP__' */
   taskName: string;
-  /** MaaFramework 任务入口名，如 'MXU_SLEEP' */
+  /** 任务入口名，如 'MXU_SLEEP' */
   entry: string;
   /** 虚拟 TaskItem 定义 */
   taskDef: TaskItem;
@@ -25,15 +25,7 @@ export interface MxuSpecialTaskDefinition {
   optionDefs: Record<string, OptionDefinition>;
   /** 图标名称（对应 lucide-react 图标） */
   iconName:
-    | 'Clock'
-    | 'Zap'
-    | 'Bell'
-    | 'Timer'
-    | 'Pause'
-    | 'Play'
-    | 'MessageSquare'
-    | 'XCircle'
-    | 'Power';
+    'Clock' | 'Zap' | 'Bell' | 'Timer' | 'Pause' | 'Play' | 'MessageSquare' | 'XCircle' | 'Power';
   /** 图标颜色 CSS 类 */
   iconColorClass: string;
 }

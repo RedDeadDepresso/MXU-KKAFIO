@@ -1,7 +1,7 @@
 //! Web 服务器
 //!
 //! 基于 axum 提供 HTTP API，供浏览器客户端（本机/局域网）访问。
-//! 所有 Maa/截图/设备扫描路由已移除，仅保留配置、日志、心跳和系统端点。
+//! 仅提供配置、日志、心跳和系统端点。
 
 use std::sync::atomic::{AtomicU16, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -142,7 +142,7 @@ async fn serve_embedded(uri: axum::http::Uri) -> impl IntoResponse {
 }
 
 // ============================================================================
-// Shared axum state (no MaaState)
+// Shared axum state
 // ============================================================================
 
 #[derive(Clone)]

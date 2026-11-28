@@ -23,20 +23,6 @@ export interface SavedTask {
   optionValues: Record<string, OptionValue>;
 }
 
-// 保存的设备信息
-export interface SavedDeviceInfo {
-  // ADB 设备：保存设备名称
-  adbDeviceName?: string;
-  // Win32/Gamepad：保存窗口名称
-  windowName?: string;
-  // WlRoots：保存 Wayland socket 路径
-  wlrSocketPath?: string;
-  // PlayCover：保存地址
-  playcoverAddress?: string;
-  /** Win32 连接窗口对应的进程可执行文件路径 */
-  connectedProgramPath?: string;
-}
-
 /** 旧版单个前置程序配置（不含 id，用于向后兼容读取） */
 export interface LegacyActionConfig {
   enabled: boolean;
@@ -51,11 +37,6 @@ export interface LegacyActionConfig {
 export interface SavedInstance {
   id: string;
   name: string;
-  controllerId?: string;
-  resourceId?: string;
-  controllerName?: string;
-  resourceName?: string;
-  savedDevice?: SavedDeviceInfo;
   tasks: SavedTask[];
   /** Per-instance settings shown at the top of the task list (GamePath, GameType) */
   globalOptionValues?: Record<string, import('./interface').OptionValue>;
@@ -84,11 +65,6 @@ export interface RecentlyClosedInstance {
   id: string; // 原实例 ID
   name: string; // 实例名称
   closedAt: number; // 关闭时间戳
-  controllerId?: string;
-  resourceId?: string;
-  controllerName?: string;
-  resourceName?: string;
-  savedDevice?: SavedDeviceInfo;
   tasks: SavedTask[]; // 保存的任务配置
   schedulePolicies?: SchedulePolicy[]; // 定时执行策略
   preActions?: ActionConfig[];
@@ -140,7 +116,6 @@ export interface AppSettings {
   mirrorChyan?: MirrorChyanSettings;
   proxy?: ProxySettings; // 代理设置
   showOptionPreview?: boolean; // 是否在任务列表显示选项预览
-  connectionPanelExpanded?: boolean; // 连接设置卡片是否展开
   gameSettingsExpanded?: boolean; // 游戏设置卡片是否展开
   welcomeShownHash?: string; // 已显示过的 welcome 内容 hash，用于判断内容变化时重新弹窗
   rightPanelWidth?: number; // 右侧面板宽度
@@ -149,7 +124,6 @@ export interface AppSettings {
   devMode?: boolean; // 开发模式，启用后允许 F5 刷新 UI
   onboardingCompleted?: boolean; // 新用户引导是否已完成
   hotkeys?: HotkeySettings; // 快捷键设置
-  tcpCompatMode?: boolean; // 通信兼容模式，强制使用 TCP 而非 IPC
   allowLanAccess?: boolean; // Web UI 允许局域网访问（绑定 0.0.0.0，重启生效）
   webServerPort?: number; // Web 服务器监听端口（默认 12701，重启生效）
   minimizeToTray?: boolean; // 关闭时最小化到托盘（默认 false）
@@ -157,7 +131,6 @@ export interface AppSettings {
   autoRunOnLaunch?: boolean; // 非开机自启动的手动启动场景下，是否也自动执行选定的实例（默认 false）
   autoStartRemovedInstanceName?: string; // 被删除的自动执行配置名称（用于提示用户）
   /** 前置动作轮询设备就绪后、连接前的额外延迟秒数（默认 5，仅通过编辑 mxu.json 修改） */
-  preActionConnectDelaySec?: number;
 }
 
 // MXU 配置文件完整结构

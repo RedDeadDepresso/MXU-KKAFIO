@@ -199,7 +199,6 @@ pub fn run() {
             commands::system::run_and_wait,
             commands::system::is_process_running,
             commands::system::get_process_path_from_hwnd,
-            commands::system::check_vcredist_missing,
             commands::system::autostart_enable,
             commands::system::autostart_disable,
             commands::system::autostart_is_enabled,

@@ -4,20 +4,11 @@
 
 use super::types::{SystemInfo, WebView2DirInfo};
 use log::info;
-use std::sync::atomic::{AtomicBool, Ordering};
 use tokio::time::sleep;
 use std::time::Duration;
 
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-
-/// 标记是否检测到可能缺少 VC++ 运行库
-static VCREDIST_MISSING: AtomicBool = AtomicBool::new(false);
-
-/// 设置 VC++ 运行库缺失标记 (供内部调用)
-pub fn set_vcredist_missing(missing: bool) {
-    VCREDIST_MISSING.store(missing, Ordering::SeqCst);
-}
 
 /// 检查当前进程是否以管理员权限运行
 #[tauri::command]
@@ -288,16 +279,6 @@ pub fn get_process_path_from_hwnd(hwnd: u64) -> Result<String, String> {
         let _ = hwnd;
         Err("This command is only available on Windows".to_string())
     }
-}
-
-/// 检查是否检测到 VC++ 运行库缺失（检查后自动清除标记）
-#[tauri::command]
-pub fn check_vcredist_missing() -> bool {
-    let missing = VCREDIST_MISSING.swap(false, Ordering::SeqCst);
-    if missing {
-        info!("VC++ runtime missing detected, notifying frontend");
-    }
-    missing
 }
 
 /// 检查本次启动是否来自开机自启动

@@ -19,7 +19,7 @@
  *   SUCCESS           → #00c12b  (green)  → LogType 'success'
  *   ERROR             → #ed3f14  (red)    → LogType 'error'
  *   WARNING / SKIPPED / REPLACED / RENAMED / REMOVED → #f90 (orange) → LogType 'warning'
- *   separator / other → LogType 'agent'   (muted)
+ *   separator / other → LogType 'muted'   (muted)
  */
 
 import { useEffect, useRef } from 'react';
@@ -33,14 +33,14 @@ const log = loggers.app;
 // Padded status prefixes exactly as KKAFIO's Logger.align() produces them.
 // align() pads to 8 chars with trailing spaces.
 const STATUS_MAP: Array<[string, LogType]> = [
-  ['SUCCESS ', 'success'],   // 8 chars: "SUCCESS "
-  ['ERROR   ', 'error'],     // 8 chars: "ERROR   "
-  ['WARNING ', 'warning'],   // 8 chars: "WARNING "
-  ['SKIPPED ', 'warning'],   // 8 chars: "SKIPPED "
-  ['REPLACED', 'warning'],   // 8 chars: "REPLACED"
-  ['RENAMED ', 'warning'],   // 8 chars: "RENAMED "
-  ['REMOVED ', 'warning'],   // 8 chars: "REMOVED "
-  ['INFO    ', 'info'],      // 8 chars: "INFO    "  — last so SUCCESS isn't shadowed
+  ['SUCCESS ', 'success'], // 8 chars: "SUCCESS "
+  ['ERROR   ', 'error'], // 8 chars: "ERROR   "
+  ['WARNING ', 'warning'], // 8 chars: "WARNING "
+  ['SKIPPED ', 'warning'], // 8 chars: "SKIPPED "
+  ['REPLACED', 'warning'], // 8 chars: "REPLACED"
+  ['RENAMED ', 'warning'], // 8 chars: "RENAMED "
+  ['REMOVED ', 'warning'], // 8 chars: "REMOVED "
+  ['INFO    ', 'info'], // 8 chars: "INFO    "  — last so SUCCESS isn't shadowed
 ];
 
 const SEPARATOR = '--------------------------------------------------------------------';
@@ -51,11 +51,11 @@ const SEPARATOR = '-------------------------------------------------------------
  * (same logic as Logger.colorize — `if s in adding`).
  */
 function classifyLine(line: string): LogType {
-  if (line === SEPARATOR || line.trim() === '') return 'agent';
+  if (line === SEPARATOR || line.trim() === '') return 'muted';
   for (const [prefix, type] of STATUS_MAP) {
     if (line.includes(prefix)) return type;
   }
-  return 'agent';
+  return 'muted';
 }
 
 export function useKkafioLogger() {
@@ -73,9 +73,11 @@ export function useKkafioLogger() {
       let logType: LogType;
       if (stream === 'stderr') {
         // Stderr: use content-based coloring too; most stderr lines are errors
-        logType = line.includes('ERROR   ') ? 'error'
-                : line.includes('WARNING ') ? 'warning'
-                : 'warning';
+        logType = line.includes('ERROR   ')
+          ? 'error'
+          : line.includes('WARNING ')
+            ? 'warning'
+            : 'warning';
       } else {
         logType = classifyLine(line);
       }
@@ -121,6 +123,6 @@ export function useKkafioLogger() {
         unlistenRef.current = null;
       }
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [addLog]);
 }

@@ -98,11 +98,6 @@ const LazyInstallConfirmModal = lazy(async () => {
   return { default: module.InstallConfirmModal };
 });
 
-const LazyVCRedistModal = lazy(async () => {
-  const module = await import('@/components/VCRedistModal');
-  return { default: module.VCRedistModal };
-});
-
 const LazyOnboardingOverlay = lazy(async () => {
   const module = await import('@/components/OnboardingOverlay');
   return { default: module.OnboardingOverlay };
@@ -116,7 +111,6 @@ const LazyBadPathModal = lazy(async () => {
 function App() {
   const [loadingState, setLoadingState] = useState<LoadingState>('loading');
   const [errorMessage, setErrorMessage] = useState<string>('');
-  const [showVCRedistModal, setShowVCRedistModal] = useState(false);
   const [showBadPathModal, setShowBadPathModal] = useState(false);
   const [badPathType, setBadPathType] = useState<BadPathType>('root');
   const [backgroundImageDataUrl, setBackgroundImageDataUrl] = useState<string | undefined>(
@@ -677,7 +671,6 @@ function App() {
       }
 
       // 检查是否缺少 VC++ 运行库
-      checkVCRedistMissing();
 
       // 预设初始化：首次启动（或老用户升级）时，自动为每个预设创建一个 tab
       setTimeout(() => {
@@ -983,7 +976,6 @@ function App() {
           rightPanelWidth: localLayout.rightPanelWidth,
           rightPanelCollapsed: localLayout.rightPanelCollapsed,
           addTaskPanelHeight: localLayout.addTaskPanelHeight,
-          connectionPanelExpanded: localLayout.connectionPanelExpanded,
           gameSettingsExpanded: localLayout.gameSettingsExpanded,
           showOptionPreview: localLayout.showOptionPreview,
           ...(localLayout.windowSize && { windowSize: localLayout.windowSize }),
@@ -1112,21 +1104,6 @@ function App() {
     }
 
     return () => cleanup?.();
-  }, []);
-
-  // 检查 VC++ 运行库缺失（在加载完成后检查）
-  const checkVCRedistMissing = useCallback(async () => {
-    if (!isTauri()) return;
-
-    try {
-      const missing = await invoke<boolean>('check_vcredist_missing');
-      if (missing) {
-        log.warn('检测到 VC++ 运行库缺失');
-        setShowVCRedistModal(true);
-      }
-    } catch (err) {
-      log.warn('检查 VC++ 运行库缺失失败:', err);
-    }
   }, []);
 
   // 主题变化时更新 DOM
@@ -1636,16 +1613,6 @@ function App() {
         )}
 
         {/* VC++ 运行库缺失提示模态框 */}
-        {showVCRedistModal && (
-          <Suspense fallback={null}>
-            <LazyVCRedistModal
-              show={showVCRedistModal}
-              onClose={() => setShowVCRedistModal(false)}
-            />
-          </Suspense>
-        )}
-
-        {/* 程序路径问题提示模态框 */}
         {showBadPathModal && (
           <Suspense fallback={null}>
             <LazyBadPathModal show={showBadPathModal} type={badPathType} />

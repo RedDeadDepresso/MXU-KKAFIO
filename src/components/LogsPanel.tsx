@@ -73,16 +73,23 @@ export function LogsPanel() {
   }, [logs]);
 
   // KKAFIO log colors — fixed, not theme-dependent
-  // Mirrors Logger.statusColor: INFO=#2d8cf0, SUCCESS=#00c12b, ERROR=#ed3f14, WARNING/agent=#f90
+  // Mirrors Logger.statusColor: INFO=#2d8cf0, SUCCESS=#00c12b, ERROR=#ed3f14, WARNING=#f90
   const getLogStyle = (type: LogType): React.CSSProperties => {
     switch (type) {
-      case 'success': return { color: '#00c12b' };
-      case 'error':   return { color: '#ed3f14' };
-      case 'warning': return { color: '#f90' };
-      case 'info':    return { color: '#2d8cf0' };
-      case 'focus':   return { color: '#2d8cf0' };
-      case 'agent':   return {}; // muted default
-      default:        return {};
+      case 'success':
+        return { color: '#00c12b' };
+      case 'error':
+        return { color: '#ed3f14' };
+      case 'warning':
+        return { color: '#f90' };
+      case 'info':
+        return { color: '#2d8cf0' };
+      case 'focus':
+        return { color: '#2d8cf0' };
+      case 'muted':
+        return {}; // muted default
+      default:
+        return {};
     }
   };
 
@@ -118,14 +125,7 @@ export function LogsPanel() {
 
       showMenu(e, menuItems);
     },
-    [
-      t,
-      logs.length,
-      handleExportLogs,
-      handleCopyAll,
-      handleClear,
-      showMenu,
-    ],
+    [t, logs.length, handleExportLogs, handleCopyAll, handleClear, showMenu],
   );
 
   return (
@@ -211,7 +211,7 @@ export function LogsPanel() {
                   className={clsx(
                     'py-1.5 px-2 rounded-md flex items-start gap-3',
                     'odd:bg-black/0 even:bg-black/5',
-                    log.type === 'agent' && 'text-text-muted',
+                    log.type === 'muted' && 'text-text-muted',
                   )}
                   style={getLogStyle(log.type)}
                 >
@@ -229,7 +229,7 @@ export function LogsPanel() {
                   className={clsx(
                     'py-1.5 px-2 rounded-md flex items-start gap-3',
                     'odd:bg-black/0 even:bg-black/5',
-                    log.type === 'agent' && 'text-text-muted',
+                    log.type === 'muted' && 'text-text-muted',
                   )}
                   style={getLogStyle(log.type)}
                 >

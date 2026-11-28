@@ -1,4 +1,4 @@
-// MaaFramework ProjectInterface V2 协议类型定义
+// ProjectInterface V2 协议类型定义
 
 export interface ProjectInterface {
   interface_version: 2;
@@ -17,9 +17,6 @@ export interface ProjectInterface {
   license?: string;
   welcome?: string;
   description?: string;
-  agent?: AgentConfig | AgentConfig[];
-  controller?: ControllerItem[];
-  resource?: ResourceItem[];
   /** v2.4.0: 任务分组声明 */
   group?: GroupItem[];
   task: TaskItem[];
@@ -40,83 +37,6 @@ export interface GroupItem {
   default_expand?: boolean;
 }
 
-export interface AgentConfig {
-  child_exec: string;
-  child_args?: string[];
-  identifier?: string;
-  /** 连接超时时间（毫秒），-1 表示无限等待 */
-  timeout?: number;
-}
-
-/**
- * 将 PI 协议中的 agent 字段（单对象或数组）标准化为数组。
- * 如果 agent 未定义则返回 undefined。
- */
-export function normalizeAgentConfigs(
-  agent: AgentConfig | AgentConfig[] | undefined,
-): AgentConfig[] | undefined {
-  if (!agent) return undefined;
-  return Array.isArray(agent) ? agent : [agent];
-}
-
-export type ControllerType = 'Adb' | 'Win32' | 'WlRoots' | 'PlayCover' | 'Gamepad';
-
-export interface ControllerItem {
-  name: string;
-  label?: string;
-  description?: string;
-  icon?: string;
-  type: ControllerType;
-  display_short_side?: number;
-  display_long_side?: number;
-  display_raw?: boolean;
-  permission_required?: boolean;
-  /** v2.2.0: 额外的资源路径数组，在 resource.path 加载完成后加载 */
-  attach_resource_path?: string[];
-  /** v2.3.0: 控制器级的选项配置 */
-  option?: string[];
-  adb?: Record<string, unknown>;
-  win32?: Win32Config;
-  wlroots?: WlRootsConfig;
-  playcover?: PlayCoverConfig;
-  gamepad?: GamepadConfig;
-}
-
-export interface Win32Config {
-  class_regex?: string;
-  window_regex?: string;
-  mouse?: string;
-  keyboard?: string;
-  screencap?: string | string[];
-}
-
-export interface WlRootsConfig {
-  wlr_socket_path?: string;
-}
-
-export interface PlayCoverConfig {
-  uuid?: string;
-}
-
-export interface GamepadConfig {
-  class_regex?: string;
-  window_regex?: string;
-  gamepad_type?: 'Xbox360' | 'DualShock4' | 'DS4';
-  screencap?: string;
-}
-
-export interface ResourceItem {
-  name: string;
-  label?: string;
-  description?: string;
-  icon?: string;
-  path: string[];
-  controller?: string[];
-  option?: string[];
-  /** v2.6.0: resource integrity hash from MaaResourceGetHash */
-  hash?: string;
-}
-
 export interface TaskItem {
   name: string;
   label?: string;
@@ -126,8 +46,6 @@ export interface TaskItem {
   icon?: string;
   /** v2.4.0: 任务所属分组列表 */
   group?: string[];
-  resource?: string[];
-  controller?: string[];
   pipeline_override?: Record<string, unknown>;
   option?: string[];
 }
@@ -173,9 +91,7 @@ export interface SelectOption {
   label?: string;
   description?: string;
   icon?: string;
-  controller?: string[];
   /** v2.3.0: 指定适用的资源包列表 */
-  resource?: string[];
   cases: CaseItem[];
   default_case?: string;
 }
@@ -186,8 +102,6 @@ export interface CheckboxOption {
   label?: string;
   description?: string;
   icon?: string;
-  controller?: string[];
-  resource?: string[];
   cases: CaseItem[];
   default_case?: string[];
 }
@@ -201,8 +115,6 @@ export interface OrderedCheckboxOption {
   label?: string;
   description?: string;
   icon?: string;
-  controller?: string[];
-  resource?: string[];
   cases: CaseItem[];
   default_case?: string[];
 }
@@ -212,8 +124,6 @@ export interface SwitchOption {
   label?: string;
   description?: string;
   icon?: string;
-  controller?: string[];
-  resource?: string[];
   cases: [CaseItem, CaseItem];
   default_case?: string;
 }
@@ -223,8 +133,6 @@ export interface InputOption {
   label?: string;
   description?: string;
   icon?: string;
-  controller?: string[];
-  resource?: string[];
   inputs: InputItem[];
   pipeline_override?: Record<string, unknown>;
 }
@@ -236,8 +144,6 @@ export interface FolderOption {
   label?: string;
   description?: string;
   icon?: string;
-  controller?: string[];
-  resource?: string[];
   /** Name of the pipeline key this value is written to */
   name: string;
   default?: string;
@@ -252,8 +158,6 @@ export interface FileListOption {
   label?: string;
   description?: string;
   icon?: string;
-  controller?: string[];
-  resource?: string[];
   name: string;
   /** Glob-style filter shown in the native file dialog, e.g. "PNG files (*.png)" */
   file_filter?: string;
@@ -268,15 +172,21 @@ export interface TextAreaOption {
   label?: string;
   description?: string;
   icon?: string;
-  controller?: string[];
-  resource?: string[];
   name: string;
   placeholder?: string;
   default?: string;
   pipeline_override?: Record<string, unknown>;
 }
 
-export type OptionDefinition = SelectOption | CheckboxOption | OrderedCheckboxOption | SwitchOption | InputOption | FolderOption | FileListOption | TextAreaOption;
+export type OptionDefinition =
+  | SelectOption
+  | CheckboxOption
+  | OrderedCheckboxOption
+  | SwitchOption
+  | InputOption
+  | FolderOption
+  | FileListOption
+  | TextAreaOption;
 
 // 运行时状态类型
 export interface SelectedTask {
@@ -325,16 +235,6 @@ export type OptionValue =
       text: string;
     };
 
-// 保存的设备信息（运行时使用）
-export interface SavedDeviceInfo {
-  adbDeviceName?: string;
-  windowName?: string;
-  wlrSocketPath?: string;
-  playcoverAddress?: string;
-  /** Win32 连接窗口对应的进程可执行文件路径 */
-  connectedProgramPath?: string;
-}
-
 // 定时执行策略
 export interface SchedulePolicy {
   id: string;
@@ -360,11 +260,6 @@ export interface ActionConfig {
 export interface Instance {
   id: string;
   name: string;
-  controllerId?: string;
-  resourceId?: string;
-  controllerName?: string;
-  resourceName?: string;
-  savedDevice?: SavedDeviceInfo;
   selectedTasks: SelectedTask[];
   isRunning: boolean;
   /** Per-instance settings shown at the top of the task list (GamePath, GameType) */

@@ -1,10 +1,4 @@
-import type {
-  ProjectInterface,
-  Instance,
-  OptionValue,
-  SavedDeviceInfo,
-  ActionConfig,
-} from '@/types/interface';
+import type { ProjectInterface, Instance, OptionValue, ActionConfig } from '@/types/interface';
 import type {
   MxuConfig,
   WindowSize,
@@ -15,14 +9,10 @@ import type {
   RecentlyClosedInstance,
   HotkeySettings,
 } from '@/types/config';
-import type { ConnectionStatus, TaskStatus, AdbDevice, Win32Window } from '@/types/maa';
 import type { AccentColor, CustomAccent } from '@/themes';
 
-/** 单个任务的运行状态 */
-export type TaskRunStatus = 'idle' | 'pending' | 'running' | 'succeeded' | 'failed';
-
 /** 日志条目类型 */
-export type LogType = 'info' | 'success' | 'warning' | 'error' | 'agent' | 'focus';
+export type LogType = 'info' | 'success' | 'warning' | 'error' | 'muted' | 'focus';
 
 /** 日志条目 */
 export interface LogEntry {
@@ -117,8 +107,6 @@ export interface AppState {
   setCurrentPage: (page: PageView) => void;
 
   // 调试选项（不落盘，每次启动默认关闭）
-  saveDraw: boolean;
-  setSaveDraw: (enabled: boolean) => void;
 
   // Interface 数据
   projectInterface: ProjectInterface | null;
@@ -185,11 +173,7 @@ export interface AppState {
     optionKey: string,
     value: OptionValue,
   ) => void;
-  setGlobalOptionValue: (
-    instanceId: string,
-    optionKey: string,
-    value: OptionValue,
-  ) => void;
+  setGlobalOptionValue: (instanceId: string, optionKey: string, value: OptionValue) => void;
   clearGlobalOptionValues: (instanceId: string, optionKeys: string[]) => void;
   selectAllTasks: (instanceId: string, enabled: boolean) => void;
   collapseAllTasks: (instanceId: string, expanded: boolean) => void;
@@ -235,31 +219,6 @@ export interface AppState {
   // 配置导入
   importConfig: (config: MxuConfig) => void;
 
-  // MaaFramework 状态
-  maaInitialized: boolean;
-  maaVersion: string | null;
-  setMaaInitialized: (initialized: boolean, version?: string) => void;
-
-  // 实例运行时状态
-  instanceConnectionStatus: Record<string, ConnectionStatus>;
-  instanceResourceLoaded: Record<string, boolean>;
-  instanceCurrentTaskId: Record<string, number | null>;
-  instanceTaskStatus: Record<string, TaskStatus | null>;
-
-  setInstanceConnectionStatus: (instanceId: string, status: ConnectionStatus) => void;
-  setInstanceResourceLoaded: (instanceId: string, loaded: boolean) => void;
-  setInstanceCurrentTaskId: (instanceId: string, taskId: number | null) => void;
-  setInstanceTaskStatus: (instanceId: string, status: TaskStatus | null) => void;
-
-  // 选中的控制器和资源
-  selectedController: Record<string, string>;
-  selectedResource: Record<string, string>;
-  setSelectedController: (instanceId: string, controllerName: string) => void;
-  setSelectedResource: (instanceId: string, resourceName: string) => void;
-
-  // 设备信息保存
-  setInstanceSavedDevice: (instanceId: string, savedDevice: SavedDeviceInfo) => void;
-
   addPreAction: (
     instanceId: string,
     action: ActionConfig,
@@ -271,40 +230,6 @@ export interface AppState {
   renamePreAction: (instanceId: string, actionId: string, name: string) => void;
   duplicatePreAction: (instanceId: string, actionId: string) => void;
 
-  // 设备列表缓存
-  cachedAdbDevices: AdbDevice[];
-  cachedWin32Windows: Win32Window[];
-  cachedWlrootsSockets: string[];
-  setCachedAdbDevices: (devices: AdbDevice[]) => void;
-  setCachedWin32Windows: (windows: Win32Window[]) => void;
-  setCachedWlrootsSockets: (sockets: string[]) => void;
-
-  // 从后端恢复 MAA 运行时状态
-  restoreBackendStates: (
-    states: {
-      instances: Record<
-        string,
-        {
-          connected: boolean;
-          resourceLoaded: boolean;
-          taskerInited: boolean;
-          isRunning: boolean;
-          taskRunState: {
-            statuses: Record<string, string>;
-            mappings: Record<string, string>;
-            pendingTaskIds: number[];
-            currentTaskIndex: number;
-            overallStatus: string | null;
-          };
-        }
-      >;
-      cachedAdbDevices: AdbDevice[];
-      cachedWin32Windows: Win32Window[];
-      cachedWlrootsSockets: string[];
-    },
-    options?: { skipRunningState?: boolean },
-  ) => void;
-
   // 右侧面板宽度和折叠状态
   rightPanelWidth: number;
   rightPanelCollapsed: boolean;
@@ -315,9 +240,6 @@ export interface AppState {
   addTaskPanelHeight: number;
   setAddTaskPanelHeight: (height: number) => void;
 
-  // 卡片展开状态
-  connectionPanelExpanded: boolean;
-  setConnectionPanelExpanded: (expanded: boolean) => void;
   gameSettingsExpanded: boolean;
   setGameSettingsExpanded: (expanded: boolean) => void;
 
@@ -359,8 +281,6 @@ export interface AppState {
   setDevMode: (devMode: boolean) => void;
 
   // 通信兼容模式
-  tcpCompatMode: boolean;
-  setTcpCompatMode: (enabled: boolean) => void;
 
   /** Web UI 允许局域网访问（绑定 0.0.0.0，重启生效） */
   allowLanAccess: boolean;
@@ -395,7 +315,6 @@ export interface AppState {
   setOnboardingCompleted: (completed: boolean) => void;
 
   /** 前置动作轮询设备就绪后、连接前的额外延迟秒数（默认 5，仅通过编辑 mxu.json 修改） */
-  preActionConnectDelaySec: number;
 
   // 更新检查状态
   updateInfo: UpdateInfo | null;
@@ -434,18 +353,6 @@ export interface AppState {
   removeFromRecentlyClosed: (id: string) => void;
   clearRecentlyClosed: () => void;
 
-  // 任务运行状态（只读缓存，由 restoreBackendStates 从后端填充）
-  instanceTaskRunStatus: Record<string, Record<string, TaskRunStatus>>;
-  maaTaskIdMapping: Record<string, Record<number, string>>;
-  instancePendingTaskIds: Record<string, number[]>;
-  instanceCurrentTaskIndex: Record<string, number>;
-  /** 通过 maaTaskId 反查 selectedTaskId（用于日志模块） */
-  findSelectedTaskIdByMaaTaskId: (instanceId: string, maaTaskId: number) => string | null;
-  /** 通过 selectedTaskId 反查 maaTaskId（用于 pipeline override） */
-  findMaaTaskIdBySelectedTaskId: (instanceId: string, selectedTaskId: string) => number | null;
-  /** 清空指定实例的本地任务运行状态缓存 */
-  clearTaskRunStatus: (instanceId: string) => void;
-
   // 定时执行状态
   scheduleExecutions: Record<string, ScheduleExecutionInfo>;
   setScheduleExecution: (instanceId: string, info: ScheduleExecutionInfo | null) => void;
@@ -455,23 +362,4 @@ export interface AppState {
   instanceLogs: Record<string, LogEntry[]>;
   addLog: (instanceId: string, log: Omit<LogEntry, 'id' | 'timestamp'>) => void;
   clearLogs: (instanceId: string) => void;
-
-  // 回调 ID 与名称的映射
-  ctrlIdToName: Record<number, string>;
-  ctrlIdToType: Record<number, 'device' | 'window'>;
-  resIdToName: Record<number, string>;
-  resBatchInfo: Record<number, { isFirst: boolean; isLast: boolean }>;
-  taskIdToName: Record<number, string>;
-  entryToTaskName: Record<string, string>;
-  registerCtrlIdName: (ctrlId: number, name: string, type: 'device' | 'window') => void;
-  registerResIdName: (resId: number, name: string) => void;
-  registerResBatch: (resIds: number[]) => void;
-  registerTaskIdName: (taskId: number, name: string) => void;
-  registerEntryTaskName: (entry: string, name: string) => void;
-  getCtrlName: (ctrlId: number) => string | undefined;
-  getCtrlType: (ctrlId: number) => 'device' | 'window' | undefined;
-  getResName: (resId: number) => string | undefined;
-  getResBatchInfo: (resId: number) => { isFirst: boolean; isLast: boolean } | undefined;
-  getTaskName: (taskId: number) => string | undefined;
-  getTaskNameByEntry: (entry: string) => string | undefined;
 }

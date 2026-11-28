@@ -5,7 +5,6 @@ import {
   RefreshCw,
   FolderOpen,
   ScrollText,
-  Network,
   Archive,
   Globe,
   ExternalLink,
@@ -27,10 +26,6 @@ export function DebugSection() {
     dataPath,
     devMode,
     setDevMode,
-    saveDraw,
-    setSaveDraw,
-    tcpCompatMode,
-    setTcpCompatMode,
     allowLanAccess,
     setAllowLanAccess,
     webServerPort: configuredPort,
@@ -326,30 +321,6 @@ export function DebugSection() {
             </div>
           </div>
           <SwitchButton value={devMode} onChange={(v) => setDevMode(v)} />
-        </div>
-
-        {/* 保存调试图像 */}
-        <div className="flex items-center justify-between pt-4 border-t border-border">
-          <div className="flex items-center gap-3">
-            <Bug className="w-5 h-5 text-accent" />
-            <div>
-              <span className="font-medium text-text-primary">{t('debug.saveDraw')}</span>
-              <p className="text-xs text-text-muted mt-0.5">{t('debug.saveDrawHint')}</p>
-            </div>
-          </div>
-          <SwitchButton value={saveDraw} onChange={(v) => setSaveDraw(v)} />
-        </div>
-
-        {/* 通信兼容模式 */}
-        <div className="flex items-center justify-between pt-4 border-t border-border">
-          <div className="flex items-center gap-3">
-            <Network className="w-5 h-5 text-accent" />
-            <div>
-              <span className="font-medium text-text-primary">{t('debug.tcpCompatMode')}</span>
-              <p className="text-xs text-text-muted mt-0.5">{t('debug.tcpCompatModeHint')}</p>
-            </div>
-          </div>
-          <SwitchButton value={tcpCompatMode} onChange={(v) => setTcpCompatMode(v)} />
         </div>
 
         {/* Web 服务器端口 */}

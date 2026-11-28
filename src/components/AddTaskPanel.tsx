@@ -6,7 +6,6 @@ import {
   Plus,
   Sparkles,
   Loader2,
-  AlertCircle,
   ChevronsDown,
   ChevronDown,
   ChevronRight,
@@ -15,7 +14,6 @@ import {
 import { useAppStore } from '@/stores/appStore';
 
 import { useResolvedContent } from '@/services/contentResolver';
-import { loggers, generateTaskPipelineOverride } from '@/utils';
 import { getInterfaceLangKey } from '@/i18n';
 import {
   addTaskPanelHeightMax,
@@ -25,16 +23,9 @@ import {
 import { Tooltip } from './ui/Tooltip';
 import type { TaskItem, ActionConfig, GroupItem } from '@/types/interface';
 import type { MxuSpecialTaskDefinition } from '@/types/specialTasks';
-import {
-  getAllMxuSpecialTasks,
-  MXU_LAUNCH_TASK_NAME,
-  MXU_KILLPROC_TASK_NAME,
-} from '@/types/specialTasks';
+import { getAllMxuSpecialTasks } from '@/types/specialTasks';
 import { generateId } from '@/stores/helpers';
-import { getProcessNameFromPath } from '@/utils/paths';
 import clsx from 'clsx';
-
-const log = loggers.task;
 
 /** 任务按钮组件：支持 hover 显示 description tooltip */
 function TaskButton({
@@ -44,9 +35,6 @@ function TaskButton({
   label,
   langKey,
   basePath,
-  disabled,
-  incompatibleReason,
-  supportedControllerHint,
   onClick,
 }: {
   task: TaskItem;
@@ -55,9 +43,6 @@ function TaskButton({
   label: string;
   langKey: string;
   basePath: string;
-  disabled?: boolean;
-  incompatibleReason?: string;
-  supportedControllerHint?: string;
   onClick: () => void;
 }) {
   const { t } = useTranslation();
@@ -76,67 +61,46 @@ function TaskButton({
   const hasDescription = !!resolvedDescription.html || resolvedDescription.loading;
 
   // 构建 Tooltip 内容
-  const tooltipContent =
-    hasDescription || (disabled && incompatibleReason) ? (
-      <div className="space-y-2">
-        {/* 任务描述 */}
-        {resolvedDescription.loading ? (
-          <div className="flex items-center gap-1.5 text-text-muted">
-            <Loader2 className="w-3 h-3 animate-spin" />
-            <span>{t('taskItem.loadingDescription')}</span>
-          </div>
-        ) : resolvedDescription.html ? (
-          <div
-            className="text-text-secondary [&_p]:my-0.5 [&_a]:text-accent [&_a]:hover:underline"
-            dangerouslySetInnerHTML={{ __html: resolvedDescription.html }}
-          />
-        ) : null}
-        {/* 不兼容提示 */}
-        {disabled && incompatibleReason && (
-          <div className="px-2 py-1.5 rounded-md bg-warning/10 text-warning space-y-1">
-            <div className="flex items-center gap-1.5">
-              <AlertCircle className="w-3 h-3 shrink-0" />
-              <span>{incompatibleReason}</span>
-            </div>
-            {supportedControllerHint && (
-              <div className="text-xs opacity-80 pl-[18px]">{supportedControllerHint}</div>
-            )}
-          </div>
-        )}
-      </div>
-    ) : null;
+  const tooltipContent = hasDescription ? (
+    <div className="space-y-2">
+      {/* 任务描述 */}
+      {resolvedDescription.loading ? (
+        <div className="flex items-center gap-1.5 text-text-muted">
+          <Loader2 className="w-3 h-3 animate-spin" />
+          <span>{t('taskItem.loadingDescription')}</span>
+        </div>
+      ) : resolvedDescription.html ? (
+        <div
+          className="text-text-secondary [&_p]:my-0.5 [&_a]:text-accent [&_a]:hover:underline"
+          dangerouslySetInnerHTML={{ __html: resolvedDescription.html }}
+        />
+      ) : null}
+    </div>
+  ) : null;
 
   return (
     <Tooltip content={tooltipContent} side="top" align="center" maxWidth="max-w-xs">
       <button
-        onClick={() => !disabled && onClick()}
+        onClick={onClick}
         className={clsx(
           'relative flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors text-left',
-          disabled
-            ? 'bg-bg-secondary/50 text-text-muted border border-border/50 cursor-not-allowed opacity-60'
-            : 'bg-bg-secondary hover:bg-bg-hover text-text-primary border border-border hover:border-accent',
+          'bg-bg-secondary hover:bg-bg-hover text-text-primary border border-border hover:border-accent',
         )}
       >
-        {/* 不兼容警告标记 */}
-        {disabled && incompatibleReason && (
-          <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center w-4 h-4 rounded-full bg-warning text-white">
-            <AlertCircle className="w-3 h-3" />
-          </span>
-        )}
-        {/* 新增任务标记 - 仅在非禁用时显示 */}
-        {isNew && !disabled && (
+        {/* 新增任务标记 */}
+        {isNew && (
           <span className="absolute -top-2 -right-2 flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-bold uppercase rounded-full bg-accent text-white animate-pulse-glow-accent">
             <Sparkles className="w-3 h-3" />
             new
           </span>
         )}
-        <Plus className={clsx('w-4 h-4 shrink-0', disabled ? 'text-text-muted' : 'text-accent')} />
+        <Plus className="w-4 h-4 shrink-0 text-accent" />
         <span className="flex-1 truncate">{label}</span>
         {count > 0 && (
           <span
             className={clsx(
               'shrink-0 px-1.5 py-0.5 text-xs rounded-full font-medium',
-              disabled ? 'bg-text-muted/10 text-text-muted' : 'bg-accent/10 text-accent',
+              'bg-accent/10 text-accent',
             )}
           >
             {count}
@@ -148,11 +112,11 @@ function TaskButton({
 }
 
 // 生成带新 id 的默认动作配置
-function createDefaultAction(defaultProgram?: string): ActionConfig {
+function createDefaultAction(): ActionConfig {
   return {
     id: generateId(),
     enabled: true,
-    program: defaultProgram || '',
+    program: '',
     args: '',
     waitForExit: false,
     skipIfRunning: true,
@@ -196,11 +160,6 @@ export function AddTaskPanel() {
     return counts;
   }, [instance?.selectedTasks]);
 
-  // 获取当前实例选中的控制器和资源
-  // 未选择时，使用第一个控制器/资源作为默认值判断兼容性
-  const selectedControllerName = instance?.controllerName || projectInterface?.controller?.[0]?.name;
-  const selectedResourceName = instance?.resourceName || projectInterface?.resource?.[0]?.name;
-
   const filteredTasks = useMemo(() => {
     if (!projectInterface) return [];
 
@@ -215,100 +174,21 @@ export function AddTaskPanel() {
     });
   }, [projectInterface, searchQuery, resolveI18nText, langKey]);
 
-  // 检查任务是否与当前控制器/资源兼容
-  const getTaskCompatibility = (task: TaskItem) => {
-    const isControllerIncompatible =
-      task.controller &&
-      task.controller.length > 0 &&
-      (!selectedControllerName || !task.controller.includes(selectedControllerName));
-
-    const isResourceIncompatible =
-      task.resource &&
-      task.resource.length > 0 &&
-      (!selectedResourceName || !task.resource.includes(selectedResourceName));
-
-    const isIncompatible = isControllerIncompatible || isResourceIncompatible;
-
-    let reason = '';
-    let supportedControllerHint = '';
-    if (isIncompatible) {
-      const reasons: string[] = [];
-      if (isControllerIncompatible) {
-        reasons.push(t('taskItem.incompatibleController'));
-        if (task.controller && task.controller.length > 0) {
-          const labels = task.controller.map((name) => {
-            const ctrl = projectInterface?.controller?.find((c) => c.name === name);
-            return ctrl ? resolveI18nText(ctrl.label, langKey) || ctrl.name : name;
-          });
-          supportedControllerHint = t('taskItem.supportedControllers', {
-            controllers: labels.join(', '),
-          });
-        }
-      }
-      if (isResourceIncompatible) {
-        reasons.push(t('taskItem.incompatibleResource'));
-      }
-      reason = reasons.join(', ');
-    }
-
-    return { isIncompatible, reason, supportedControllerHint };
-  };
-
   /**
    * 通用的 MXU 特殊任务添加处理函数
    * @param specialTask 特殊任务定义
    */
-  const handleAddSpecialTask = async (specialTask: MxuSpecialTaskDefinition) => {
+  const handleAddSpecialTask = (specialTask: MxuSpecialTaskDefinition) => {
     if (!instance) return;
 
     // 收起添加任务面板
     setShowAddTaskPanel(false);
 
-    // 根据 connectedProgramPath 为特定任务提供默认值
-    const connectedPath = instance.savedDevice?.connectedProgramPath;
-    let initialValues: Record<string, string> | undefined;
-    if (connectedPath) {
-      if (specialTask.taskName === MXU_LAUNCH_TASK_NAME) {
-        initialValues = { program: connectedPath };
-      } else if (specialTask.taskName === MXU_KILLPROC_TASK_NAME) {
-        initialValues = { process_name: getProcessNameFromPath(connectedPath) };
-      }
-    }
-
     // 添加特殊任务到列表
-    const taskId = addMxuSpecialTask(instance.id, specialTask.taskName, initialValues);
-
-    // 如果实例正在运行，立即调用 PostTask 追加到执行队列
-    if (instance.isRunning) {
-      try {
-        const latestState = useAppStore.getState();
-        const updatedInstance = latestState.instances.find((i) => i.id === instance.id);
-        const addedTask = updatedInstance?.selectedTasks.find((t) => t.id === taskId);
-
-        if (!addedTask) {
-          log.warn(`无法找到刚添加的特殊任务: ${specialTask.taskName}`);
-          return;
-        }
-
-        // 构建 pipeline override
-        const pipelineOverride = generateTaskPipelineOverride(
-          addedTask,
-          projectInterface,
-          selectedControllerName,
-          selectedResourceName,
-        );
-
-        log.info(`运行中追加特殊任务 ${specialTask.entry}, pipelineOverride:`, pipelineOverride);
-
-        // Task hot-append not supported without MaaFramework; task will run on next CLI start
-        log.info('Task queued for next KKAFIO run (hot-append not available).');
-      } catch (err) {
-        log.error(`追加特殊任务失败:`, err);
-      }
-    }
+    addMxuSpecialTask(instance.id, specialTask.taskName);
   };
 
-  const handleAddTask = async (taskName: string) => {
+  const handleAddTask = (taskName: string) => {
     if (!instance || !projectInterface) return;
 
     const task = projectInterface.task.find((t) => t.name === taskName);
@@ -324,38 +204,6 @@ export function AddTaskPanel() {
 
     // 先添加任务到列表
     addTaskToInstance(instance.id, task);
-
-    // 如果实例正在运行，立即调用 PostTask 追加到执行队列
-    if (instance.isRunning) {
-      try {
-        // 使用 getState() 获取最新状态（zustand 状态更新是同步的）
-        const latestState = useAppStore.getState();
-        const updatedInstance = latestState.instances.find((i) => i.id === instance.id);
-        const addedTask = updatedInstance?.selectedTasks
-          .filter((t) => t.taskName === taskName)
-          .pop();
-
-        if (!addedTask) {
-          log.warn('无法找到刚添加的任务');
-          return;
-        }
-
-        // 构建 pipeline override
-        const pipelineOverride = generateTaskPipelineOverride(
-          addedTask,
-          projectInterface,
-          selectedControllerName,
-          selectedResourceName,
-        );
-
-        log.info('运行中追加任务:', task.entry, ', pipelineOverride:', pipelineOverride);
-
-        // Task hot-append not supported without MaaFramework; task will run on next CLI start
-        log.info('Task queued for next KKAFIO run (hot-append not available).');
-      } catch (err) {
-        log.error('追加任务失败:', err);
-      }
-    }
   };
 
   // v2.4.0: 按 group 分组任务
@@ -443,7 +291,6 @@ export function AddTaskPanel() {
           const count = taskCounts[task.name] || 0;
           const label = resolveI18nText(task.label, langKey) || task.name;
           const isNew = newTaskNames.includes(task.name);
-          const { isIncompatible, reason, supportedControllerHint } = getTaskCompatibility(task);
 
           return (
             <TaskButton
@@ -454,9 +301,6 @@ export function AddTaskPanel() {
               label={label}
               langKey={langKey}
               basePath={basePath}
-              disabled={isIncompatible}
-              incompatibleReason={reason}
-              supportedControllerHint={supportedControllerHint}
               onClick={() => handleAddTask(task.name)}
             />
           );
@@ -712,10 +556,7 @@ export function AddTaskPanel() {
                     {/* 前置任务按钮：可添加多个 */}
                     <button
                       onClick={() => {
-                        addPreAction(
-                          instance.id,
-                          createDefaultAction(instance.savedDevice?.connectedProgramPath),
-                        );
+                        addPreAction(instance.id, createDefaultAction());
                         setShowAddTaskPanel(false);
                       }}
                       disabled={instance.isRunning}
