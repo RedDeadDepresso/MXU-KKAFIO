@@ -602,13 +602,6 @@ export default {
     loadFailed: '로드 실패',
     retry: '다시 시도',
   },
-  // 연결 끊김 (WebUI 모드)
-  connectionLost: {
-    title: '연결이 끊어졌습니다',
-    message: '백엔드 서비스와의 연결이 끊어졌습니다. 재연결을 시도하고 있습니다...',
-    reconnecting: '재연결 중...',
-  },
-
   // WebUI 베타 배너
   webuiBeta: {
     message:

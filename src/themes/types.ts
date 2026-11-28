@@ -47,20 +47,6 @@ export interface AccentTheme {
   lightDark: string; // 深色模式下的背景色
 }
 
-/** 语义色（固定，不随主题变化） */
-export interface SemanticColors {
-  success: string;
-  warning: string;
-  error: string;
-}
-
-/** 完整的主题配置 */
-export interface ThemeConfig {
-  mode: ModeTheme;
-  accent: AccentTheme;
-  semantic: SemanticColors;
-}
-
 /** 支持的主题模式 */
 export type ThemeMode = 'light' | 'dark';
 

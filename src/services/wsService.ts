@@ -28,7 +28,6 @@ export type WsMessage =
 
 type KkafioOutputHandler = (stream: string, line: string) => void;
 type ConfigChangedHandler = () => void;
-type ConnectionStatusHandler = (connected: boolean) => void;
 
 // ============================================================================
 // 内部状态
@@ -42,21 +41,13 @@ let serverPort: number | null = null;
 
 const kkafioOutputHandlers = new Set<KkafioOutputHandler>();
 const configChangedHandlers = new Set<ConfigChangedHandler>();
-const connectionStatusHandlers = new Set<ConnectionStatusHandler>();
 
 let currentlyConnected = false;
 let hasEverConnected = false;
-let hasUnexpectedDisconnect = false;
 
-function notifyConnectionStatus(connected: boolean, force = false) {
-  const changed = connected !== currentlyConnected;
+function setConnected(connected: boolean) {
   currentlyConnected = connected;
-  if (connected) {
-    hasEverConnected = true;
-    hasUnexpectedDisconnect = false;
-  }
-  if (!changed && !force) return;
-  connectionStatusHandlers.forEach((h) => h(connected));
+  if (connected) hasEverConnected = true;
 }
 
 // ============================================================================
@@ -98,17 +89,14 @@ function onOpen() {
     window.location.reload();
     return;
   }
-  notifyConnectionStatus(true);
+  setConnected(true);
 }
 
 function onClose(event: CloseEvent) {
   ws = null;
-  currentlyConnected = false;
+  setConnected(false);
   if (!stopped) {
     log.warn(`WebSocket 断开 (code=${event.code})，准备重连`);
-    const shouldForceNotify = !hasUnexpectedDisconnect;
-    hasUnexpectedDisconnect = true;
-    notifyConnectionStatus(false, shouldForceNotify);
     scheduleReconnect();
   }
 }
@@ -157,7 +145,6 @@ export function connect(): void {
 export function disconnect(): void {
   stopped = true;
   currentlyConnected = false;
-  hasUnexpectedDisconnect = false;
   if (reconnectTimer) {
     clearTimeout(reconnectTimer);
     reconnectTimer = null;
@@ -168,10 +155,6 @@ export function disconnect(): void {
   }
 }
 
-export function isConnected(): boolean {
-  return ws?.readyState === WebSocket.OPEN;
-}
-
 export function onKkafioOutput(handler: KkafioOutputHandler): () => void {
   kkafioOutputHandlers.add(handler);
   return () => kkafioOutputHandlers.delete(handler);
@@ -180,14 +163,4 @@ export function onKkafioOutput(handler: KkafioOutputHandler): () => void {
 export function onConfigChanged(handler: ConfigChangedHandler): () => void {
   configChangedHandlers.add(handler);
   return () => configChangedHandlers.delete(handler);
-}
-
-export function onConnectionStatus(handler: ConnectionStatusHandler): () => void {
-  connectionStatusHandlers.add(handler);
-  if (currentlyConnected || hasUnexpectedDisconnect) handler(currentlyConnected);
-  return () => connectionStatusHandlers.delete(handler);
-}
-
-export function hasConnectedBefore(): boolean {
-  return hasEverConnected;
 }

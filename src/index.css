@@ -184,23 +184,6 @@ body {
   animation: taskRunningPulse 3s ease-in-out infinite;
 }
 
-/* Running task card border breathing animation */
-@keyframes taskCardBreathing {
-  0%,
-  100% {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 8px 0 color-mix(in srgb, var(--color-accent) 40%, transparent);
-  }
-  50% {
-    border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
-    box-shadow: 0 0 2px 0 color-mix(in srgb, var(--color-accent) 20%, transparent);
-  }
-}
-
-.task-item-running {
-  animation: taskCardBreathing 3s ease-in-out infinite;
-}
-
 /* Fade in animation for tooltips and bubbles */
 @keyframes fadeIn {
   from {

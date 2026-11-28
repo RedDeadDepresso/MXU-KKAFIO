@@ -46,19 +46,8 @@ export interface TaskItem {
   icon?: string;
   /** v2.4.0: 任务所属分组列表 */
   group?: string[];
-  pipeline_override?: Record<string, unknown>;
   option?: string[];
 }
-
-export type OptionType =
-  | 'select'
-  | 'checkbox'
-  | 'ordered_checkbox'
-  | 'input'
-  | 'switch'
-  | 'folder'
-  | 'file_list'
-  | 'textarea';
 
 export interface CaseItem {
   name: string;
@@ -66,7 +55,6 @@ export interface CaseItem {
   description?: string;
   icon?: string;
   option?: string[];
-  pipeline_override?: Record<string, unknown>;
 }
 
 export interface InputItem {
@@ -108,7 +96,6 @@ export interface CheckboxOption {
 
 /** MXU 扩展：可拖拽排序的多选框。
  *  与 checkbox 相同，但用户可以通过拖拽调整 cases 的顺序；
- *  选中的 case 的 pipeline_override 按用户排序后的顺序合并。
  *  初始顺序为 cases 的定义顺序，default_case 决定默认选中哪些。 */
 export interface OrderedCheckboxOption {
   type: 'ordered_checkbox';
@@ -134,11 +121,9 @@ export interface InputOption {
   description?: string;
   icon?: string;
   inputs: InputItem[];
-  pipeline_override?: Record<string, unknown>;
 }
 
-/** Folder picker — renders a text field with a Browse button.
- *  The chosen directory path is injected via pipeline_override. */
+/** Folder picker — renders a text field with a Browse button. */
 export interface FolderOption {
   type: 'folder';
   label?: string;
@@ -148,11 +133,9 @@ export interface FolderOption {
   name: string;
   default?: string;
   placeholder?: string;
-  pipeline_override?: Record<string, unknown>;
 }
 
-/** Multi-file picker — renders a list where users can add/remove file paths.
- *  The list of paths is injected via pipeline_override. */
+/** Multi-file picker — renders a list where users can add/remove file paths. */
 export interface FileListOption {
   type: 'file_list';
   label?: string;
@@ -162,11 +145,9 @@ export interface FileListOption {
   /** Glob-style filter shown in the native file dialog, e.g. "PNG files (*.png)" */
   file_filter?: string;
   default?: string[];
-  pipeline_override?: Record<string, unknown>;
 }
 
-/** Large text area — renders a resizable textarea.
- *  The text is injected via pipeline_override. */
+/** Large text area — renders a resizable textarea. */
 export interface TextAreaOption {
   type: 'textarea';
   label?: string;
@@ -175,7 +156,6 @@ export interface TextAreaOption {
   name: string;
   placeholder?: string;
   default?: string;
-  pipeline_override?: Record<string, unknown>;
 }
 
 export type OptionDefinition =
@@ -298,16 +278,3 @@ export interface PresetItem {
    */
   use_in_context_menu?: boolean;
 }
-
-/** v2.3.0: focus 模板，支持字符串简写和对象完整写法 */
-export type FocusDisplayChannel = 'log' | 'toast' | 'notification' | 'dialog' | 'modal';
-
-export interface FocusTemplateObject {
-  content: string;
-  display?: FocusDisplayChannel | FocusDisplayChannel[];
-}
-
-export type FocusTemplate = string | FocusTemplateObject;
-
-// 翻译文件类型
-export type TranslationMap = Record<string, string>;

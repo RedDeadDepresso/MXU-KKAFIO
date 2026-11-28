@@ -606,13 +606,6 @@ export default {
     loadFailed: '読み込みに失敗しました',
     retry: '再試行',
   },
-  // 接続切断（WebUI モード）
-  connectionLost: {
-    title: '接続が切断されました',
-    message: 'バックエンドサービスとの接続が切断されました。再接続を試みています...',
-    reconnecting: '再接続中...',
-  },
-
   // WebUI ベータ版バナー
   webuiBeta: {
     message:

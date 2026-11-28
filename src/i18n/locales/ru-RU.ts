@@ -609,13 +609,6 @@ export default {
     loadFailed: 'Ошибка загрузки',
     retry: 'Повторить',
   },
-  // Потеря соединения (режим WebUI)
-  connectionLost: {
-    title: 'Соединение потеряно',
-    message: 'Соединение с сервером потеряно. Попытка переподключения...',
-    reconnecting: 'Переподключение...',
-  },
-
   // Баннер бета-версии WebUI
   webuiBeta: {
     message:

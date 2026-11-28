@@ -33,40 +33,30 @@ export interface MxuSpecialTaskDefinition {
 // MXU_SLEEP 特殊任务常量（保留向后兼容）
 export const MXU_SLEEP_TASK_NAME = '__MXU_SLEEP__';
 export const MXU_SLEEP_ENTRY = 'MXU_SLEEP';
-export const MXU_SLEEP_ACTION = 'MXU_SLEEP_ACTION';
 
 // MXU_WAITUNTIL 特殊任务常量
 export const MXU_WAITUNTIL_TASK_NAME = '__MXU_WAITUNTIL__';
 export const MXU_WAITUNTIL_ENTRY = 'MXU_WAITUNTIL';
-export const MXU_WAITUNTIL_ACTION = 'MXU_WAITUNTIL_ACTION';
 
 // MXU_LAUNCH 特殊任务常量
 export const MXU_LAUNCH_TASK_NAME = '__MXU_LAUNCH__';
 export const MXU_LAUNCH_ENTRY = 'MXU_LAUNCH';
-export const MXU_LAUNCH_ACTION = 'MXU_LAUNCH_ACTION';
 
 // MXU_WEBHOOK 特殊任务常量
 export const MXU_WEBHOOK_TASK_NAME = '__MXU_WEBHOOK__';
 export const MXU_WEBHOOK_ENTRY = 'MXU_WEBHOOK';
-export const MXU_WEBHOOK_ACTION = 'MXU_WEBHOOK_ACTION';
 
 // MXU_NOTIFY 特殊任务常量
 export const MXU_NOTIFY_TASK_NAME = '__MXU_NOTIFY__';
 export const MXU_NOTIFY_ENTRY = 'MXU_NOTIFY';
-export const MXU_NOTIFY_ACTION = 'MXU_NOTIFY_ACTION';
 
 // MXU_KILLPROC 特殊任务常量
 export const MXU_KILLPROC_TASK_NAME = '__MXU_KILLPROC__';
 export const MXU_KILLPROC_ENTRY = 'MXU_KILLPROC';
-export const MXU_KILLPROC_ACTION = 'MXU_KILLPROC_ACTION';
 
 // MXU_POWER 特殊任务常量
 export const MXU_POWER_TASK_NAME = '__MXU_POWER__';
 export const MXU_POWER_ENTRY = 'MXU_POWER';
-export const MXU_POWER_ACTION = 'MXU_POWER_ACTION';
-
-// 这类特殊任务不依赖游戏画面，固定 target 可避免在窗口消失后被空识别框拦截。
-const MXU_NON_VISUAL_CUSTOM_TARGET: [number, number, number, number] = [0, 0, 1, 1];
 
 // MXU_SLEEP 任务定义
 const MXU_SLEEP_TASK_DEF_INTERNAL: TaskItem = {
@@ -74,13 +64,6 @@ const MXU_SLEEP_TASK_DEF_INTERNAL: TaskItem = {
   label: 'specialTask.sleep.label',
   entry: MXU_SLEEP_ENTRY,
   option: ['__MXU_SLEEP_OPTION__'],
-  pipeline_override: {
-    [MXU_SLEEP_ENTRY]: {
-      action: 'Custom',
-      custom_action: MXU_SLEEP_ACTION,
-      target: MXU_NON_VISUAL_CUSTOM_TARGET,
-    },
-  },
 };
 
 // MXU_SLEEP 选项定义
@@ -97,13 +80,6 @@ const MXU_SLEEP_OPTION_DEF_INTERNAL: InputOption = {
       pattern_msg: 'specialTask.sleep.inputError',
     },
   ],
-  pipeline_override: {
-    [MXU_SLEEP_ENTRY]: {
-      custom_action_param: {
-        sleep_time: '{sleep_time}',
-      },
-    },
-  },
 };
 
 // MXU_WAITUNTIL 任务定义
@@ -112,13 +88,6 @@ const MXU_WAITUNTIL_TASK_DEF_INTERNAL: TaskItem = {
   label: 'specialTask.waitUntil.label',
   entry: MXU_WAITUNTIL_ENTRY,
   option: ['__MXU_WAITUNTIL_OPTION__'],
-  pipeline_override: {
-    [MXU_WAITUNTIL_ENTRY]: {
-      action: 'Custom',
-      custom_action: MXU_WAITUNTIL_ACTION,
-      target: MXU_NON_VISUAL_CUSTOM_TARGET,
-    },
-  },
 };
 
 // MXU_WAITUNTIL 选项定义（目标时间）
@@ -135,13 +104,6 @@ const MXU_WAITUNTIL_OPTION_DEF_INTERNAL: InputOption = {
       input_type: 'time',
     },
   ],
-  pipeline_override: {
-    [MXU_WAITUNTIL_ENTRY]: {
-      custom_action_param: {
-        target_time: '{target_time}',
-      },
-    },
-  },
 };
 
 // MXU_LAUNCH 任务定义
@@ -155,13 +117,6 @@ const MXU_LAUNCH_TASK_DEF_INTERNAL: TaskItem = {
     '__MXU_LAUNCH_SKIP_OPTION__',
     '__MXU_LAUNCH_CMD_OPTION__',
   ],
-  pipeline_override: {
-    [MXU_LAUNCH_ENTRY]: {
-      action: 'Custom',
-      custom_action: MXU_LAUNCH_ACTION,
-      target: MXU_NON_VISUAL_CUSTOM_TARGET,
-    },
-  },
 };
 
 // MXU_LAUNCH 输入选项定义（程序路径和参数）
@@ -185,14 +140,6 @@ const MXU_LAUNCH_INPUT_OPTION_DEF_INTERNAL: InputOption = {
       placeholder: 'specialTask.launch.argsPlaceholder',
     },
   ],
-  pipeline_override: {
-    [MXU_LAUNCH_ENTRY]: {
-      custom_action_param: {
-        program: '{program}',
-        args: '{args}',
-      },
-    },
-  },
 };
 
 // MXU_LAUNCH 等待选项定义（是否等待进程退出）
@@ -204,24 +151,10 @@ const MXU_LAUNCH_WAIT_OPTION_DEF_INTERNAL: SwitchOption = {
     {
       name: 'Yes',
       label: 'specialTask.launch.waitYes',
-      pipeline_override: {
-        [MXU_LAUNCH_ENTRY]: {
-          custom_action_param: {
-            wait_for_exit: true,
-          },
-        },
-      },
     },
     {
       name: 'No',
       label: 'specialTask.launch.waitNo',
-      pipeline_override: {
-        [MXU_LAUNCH_ENTRY]: {
-          custom_action_param: {
-            wait_for_exit: false,
-          },
-        },
-      },
     },
   ],
   default_case: 'No',
@@ -236,24 +169,10 @@ const MXU_LAUNCH_CMD_OPTION_DEF_INTERNAL: SwitchOption = {
     {
       name: 'Yes',
       label: 'specialTask.launch.cmdYes',
-      pipeline_override: {
-        [MXU_LAUNCH_ENTRY]: {
-          custom_action_param: {
-            use_cmd: true,
-          },
-        },
-      },
     },
     {
       name: 'No',
       label: 'specialTask.launch.cmdNo',
-      pipeline_override: {
-        [MXU_LAUNCH_ENTRY]: {
-          custom_action_param: {
-            use_cmd: false,
-          },
-        },
-      },
     },
   ],
   default_case: 'No',
@@ -268,24 +187,10 @@ const MXU_LAUNCH_SKIP_OPTION_DEF_INTERNAL: SwitchOption = {
     {
       name: 'Yes',
       label: 'specialTask.launch.skipYes',
-      pipeline_override: {
-        [MXU_LAUNCH_ENTRY]: {
-          custom_action_param: {
-            skip_if_running: true,
-          },
-        },
-      },
     },
     {
       name: 'No',
       label: 'specialTask.launch.skipNo',
-      pipeline_override: {
-        [MXU_LAUNCH_ENTRY]: {
-          custom_action_param: {
-            skip_if_running: false,
-          },
-        },
-      },
     },
   ],
   default_case: 'No',
@@ -297,13 +202,6 @@ const MXU_WEBHOOK_TASK_DEF_INTERNAL: TaskItem = {
   label: 'specialTask.webhook.label',
   entry: MXU_WEBHOOK_ENTRY,
   option: ['__MXU_WEBHOOK_OPTION__'],
-  pipeline_override: {
-    [MXU_WEBHOOK_ENTRY]: {
-      action: 'Custom',
-      custom_action: MXU_WEBHOOK_ACTION,
-      target: MXU_NON_VISUAL_CUSTOM_TARGET,
-    },
-  },
 };
 
 // MXU_WEBHOOK 输入选项定义（URL）
@@ -319,13 +217,6 @@ const MXU_WEBHOOK_OPTION_DEF_INTERNAL: InputOption = {
       placeholder: 'specialTask.webhook.urlPlaceholder',
     },
   ],
-  pipeline_override: {
-    [MXU_WEBHOOK_ENTRY]: {
-      custom_action_param: {
-        url: '{url}',
-      },
-    },
-  },
 };
 
 // MXU_NOTIFY 任务定义
@@ -334,13 +225,6 @@ const MXU_NOTIFY_TASK_DEF_INTERNAL: TaskItem = {
   label: 'specialTask.notify.label',
   entry: MXU_NOTIFY_ENTRY,
   option: ['__MXU_NOTIFY_OPTION__'],
-  pipeline_override: {
-    [MXU_NOTIFY_ENTRY]: {
-      action: 'Custom',
-      custom_action: MXU_NOTIFY_ACTION,
-      target: MXU_NON_VISUAL_CUSTOM_TARGET,
-    },
-  },
 };
 
 // MXU_NOTIFY 输入选项定义（通知标题和内容）
@@ -363,14 +247,6 @@ const MXU_NOTIFY_OPTION_DEF_INTERNAL: InputOption = {
       placeholder: 'specialTask.notify.bodyPlaceholder',
     },
   ],
-  pipeline_override: {
-    [MXU_NOTIFY_ENTRY]: {
-      custom_action_param: {
-        title: '{title}',
-        body: '{body}',
-      },
-    },
-  },
 };
 
 // MXU_KILLPROC 任务定义
@@ -379,13 +255,6 @@ const MXU_KILLPROC_TASK_DEF_INTERNAL: TaskItem = {
   label: 'specialTask.killProc.label',
   entry: MXU_KILLPROC_ENTRY,
   option: ['__MXU_KILLPROC_SELF_OPTION__'],
-  pipeline_override: {
-    [MXU_KILLPROC_ENTRY]: {
-      action: 'Custom',
-      custom_action: MXU_KILLPROC_ACTION,
-      target: MXU_NON_VISUAL_CUSTOM_TARGET,
-    },
-  },
 };
 
 // MXU_KILLPROC 开关选项定义（是否结束自身）
@@ -397,25 +266,11 @@ const MXU_KILLPROC_SELF_OPTION_DEF_INTERNAL: SwitchOption = {
     {
       name: 'Yes',
       label: 'specialTask.killProc.selfYes',
-      pipeline_override: {
-        [MXU_KILLPROC_ENTRY]: {
-          custom_action_param: {
-            kill_self: true,
-          },
-        },
-      },
     },
     {
       name: 'No',
       label: 'specialTask.killProc.selfNo',
       option: ['__MXU_KILLPROC_NAME_OPTION__'],
-      pipeline_override: {
-        [MXU_KILLPROC_ENTRY]: {
-          custom_action_param: {
-            kill_self: false,
-          },
-        },
-      },
     },
   ],
   default_case: 'Yes',
@@ -434,13 +289,6 @@ const MXU_KILLPROC_NAME_OPTION_DEF_INTERNAL: InputOption = {
       placeholder: 'specialTask.killProc.namePlaceholder',
     },
   ],
-  pipeline_override: {
-    [MXU_KILLPROC_ENTRY]: {
-      custom_action_param: {
-        process_name: '{process_name}',
-      },
-    },
-  },
 };
 
 // MXU_POWER 任务定义
@@ -449,13 +297,6 @@ const MXU_POWER_TASK_DEF_INTERNAL: TaskItem = {
   label: 'specialTask.power.label',
   entry: MXU_POWER_ENTRY,
   option: ['__MXU_POWER_OPTION__'],
-  pipeline_override: {
-    [MXU_POWER_ENTRY]: {
-      action: 'Custom',
-      custom_action: MXU_POWER_ACTION,
-      target: MXU_NON_VISUAL_CUSTOM_TARGET,
-    },
-  },
 };
 
 // MXU_POWER 下拉选项定义（关机/重启/息屏/睡眠）
@@ -466,46 +307,18 @@ const MXU_POWER_OPTION_DEF_INTERNAL: SelectOption = {
     {
       name: 'shutdown',
       label: 'specialTask.power.shutdown',
-      pipeline_override: {
-        [MXU_POWER_ENTRY]: {
-          custom_action_param: {
-            power_action: 'shutdown',
-          },
-        },
-      },
     },
     {
       name: 'restart',
       label: 'specialTask.power.restart',
-      pipeline_override: {
-        [MXU_POWER_ENTRY]: {
-          custom_action_param: {
-            power_action: 'restart',
-          },
-        },
-      },
     },
     {
       name: 'screenoff',
       label: 'specialTask.power.screenoff',
-      pipeline_override: {
-        [MXU_POWER_ENTRY]: {
-          custom_action_param: {
-            power_action: 'screenoff',
-          },
-        },
-      },
     },
     {
       name: 'sleep',
       label: 'specialTask.power.sleep',
-      pipeline_override: {
-        [MXU_POWER_ENTRY]: {
-          custom_action_param: {
-            power_action: 'sleep',
-          },
-        },
-      },
     },
   ],
   default_case: 'shutdown',
@@ -600,12 +413,6 @@ export const MXU_SPECIAL_TASKS: Record<string, MxuSpecialTaskDefinition> = {
   },
 };
 
-// 导出兼容旧代码的常量（指向注册表中的定义）
-export const MXU_SLEEP_TASK_DEF = MXU_SPECIAL_TASKS[MXU_SLEEP_TASK_NAME].taskDef;
-export const MXU_SLEEP_OPTION_DEF = MXU_SPECIAL_TASKS[MXU_SLEEP_TASK_NAME].optionDefs[
-  '__MXU_SLEEP_OPTION__'
-] as InputOption;
-
 /**
  * 判断是否为 MXU 内置特殊任务
  * @param taskName 任务名称
@@ -622,20 +429,6 @@ export function isMxuSpecialTask(taskName: string): boolean {
  */
 export function getMxuSpecialTask(taskName: string): MxuSpecialTaskDefinition | undefined {
   return MXU_SPECIAL_TASKS[taskName];
-}
-
-/**
- * 获取 MXU 特殊任务的选项定义
- * @param taskName 任务名称
- * @param optionKey 选项键
- * @returns 选项定义，不存在则返回 undefined
- */
-export function getMxuSpecialTaskOption(
-  taskName: string,
-  optionKey: string,
-): OptionDefinition | undefined {
-  const specialTask = MXU_SPECIAL_TASKS[taskName];
-  return specialTask?.optionDefs[optionKey];
 }
 
 /**

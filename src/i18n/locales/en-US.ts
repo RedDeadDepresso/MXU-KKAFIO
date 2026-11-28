@@ -605,13 +605,6 @@ export default {
     loadFailed: 'Loading Failed',
     retry: 'Retry',
   },
-  // Connection lost (WebUI mode)
-  connectionLost: {
-    title: 'Connection Lost',
-    message: 'The connection to the backend has been lost. Attempting to reconnect...',
-    reconnecting: 'Reconnecting...',
-  },
-
   // WebUI beta banner
   webuiBeta: {
     message:

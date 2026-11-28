@@ -594,13 +594,6 @@ export default {
     loadFailed: '載入失敗',
     retry: '重試',
   },
-  // 連線中斷提示（WebUI 模式）
-  connectionLost: {
-    title: '連線已中斷',
-    message: '與後端服務的連線已中斷，正在嘗試重新連線...',
-    reconnecting: '重連中...',
-  },
-
   // WebUI 測試版橫幅
   webuiBeta: {
     message: 'Web UI 目前為測試版本，部分功能可能不夠穩定。如遇到問題，歡迎前往 GitHub',

@@ -37,13 +37,6 @@ async function moveToOldFolder(filePath: string): Promise<void> {
 }
 
 /**
- * 检查当前是否正在下载
- */
-export function getIsDownloading(): boolean {
-  return isDownloading;
-}
-
-/**
  * 取消当前正在进行的下载
  * @returns 是否成功取消（如果没有正在进行的下载则返回 false）
  */
@@ -1239,20 +1232,6 @@ export function saveUpdateCompleteInfo(info: UpdateCompleteInfo): void {
     log.info('已保存更新完成信息');
   } catch (error) {
     log.warn('保存更新完成信息失败:', error);
-  }
-}
-
-/**
- * 读取更新完成信息（不清除）
- */
-export function peekUpdateCompleteInfo(): UpdateCompleteInfo | null {
-  try {
-    const data = localStorage.getItem(UPDATE_COMPLETE_STORAGE_KEY);
-    if (!data) return null;
-    return JSON.parse(data) as UpdateCompleteInfo;
-  } catch (error) {
-    log.warn('读取更新完成信息失败:', error);
-    return null;
   }
 }
 
