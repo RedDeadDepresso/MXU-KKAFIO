@@ -660,6 +660,14 @@ export default {
       empty: 'フォルダーがまだ追加されていません',
       remove: '削除',
     },
+    pathList: {
+      addFolders: 'フォルダを追加…',
+      addFiles: 'ファイルを追加…',
+      clearAll: 'すべてクリア',
+      empty: 'フォルダやファイルはまだ追加されていません',
+      placeholder: 'フォルダまたはファイルを選択…',
+      remove: '削除',
+    },
     gameFolder: {
       organizeLibrary: 'ライブラリを整理…',
       organizeLibraryStarted: 'ライブラリの整理を開いています…',

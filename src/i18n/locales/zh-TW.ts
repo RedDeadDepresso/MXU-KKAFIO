@@ -646,6 +646,14 @@ export default {
       empty: '尚未新增任何資料夾',
       remove: '移除',
     },
+    pathList: {
+      addFolders: '新增資料夾…',
+      addFiles: '新增檔案…',
+      clearAll: '全部清除',
+      empty: '尚未新增資料夾或檔案',
+      placeholder: '選擇資料夾或檔案…',
+      remove: '移除',
+    },
     gameFolder: {
       organizeLibrary: '整理資源庫…',
       organizeLibraryStarted: '正在開啟整理資源庫…',

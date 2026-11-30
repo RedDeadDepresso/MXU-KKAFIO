@@ -662,6 +662,14 @@ export default {
       empty: 'Папки ещё не добавлены',
       remove: 'Удалить',
     },
+    pathList: {
+      addFolders: 'Добавить папки…',
+      addFiles: 'Добавить файлы…',
+      clearAll: 'Очистить всё',
+      empty: 'Папки и файлы ещё не добавлены',
+      placeholder: 'Выберите папку или файл…',
+      remove: 'Удалить',
+    },
     gameFolder: {
       organizeLibrary: 'Упорядочить библиотеку…',
       organizeLibraryStarted: 'Открывается упорядочивание библиотеки…',

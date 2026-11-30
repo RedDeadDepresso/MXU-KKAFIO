@@ -174,6 +174,22 @@ export interface FolderListOption {
   game_folders?: GameFolderItem[];
 }
 
+/**
+ * Folders and single files in one list. Every row is a real path: a folder, or a file whose
+ * extension is one of `file_extensions`. "Add folders…" picks folders; "Add files…" picks files
+ * (the native dialog is limited to `file_extensions`).
+ */
+export interface PathListOption {
+  type: 'path_list';
+  label?: string;
+  description?: string;
+  icon?: string;
+  name: string;
+  /** Extensions (without the dot) a single file row may have, e.g. ["png"] */
+  file_extensions?: string[];
+  default?: string[];
+}
+
 /** Large text area — renders a resizable textarea. */
 export interface TextAreaOption {
   type: 'textarea';
@@ -194,6 +210,7 @@ export type OptionDefinition =
   | FolderOption
   | FileListOption
   | FolderListOption
+  | PathListOption
   | TextAreaOption;
 
 // 运行时状态类型
@@ -241,6 +258,11 @@ export type OptionValue =
   | {
       type: 'folder_list';
       /** Real folder paths and/or game folder tokens ("$game:...") */
+      paths: string[];
+    }
+  | {
+      type: 'path_list';
+      /** Folder paths and/or single file paths */
       paths: string[];
     }
   | {
@@ -293,7 +315,7 @@ export interface PresetTaskItem {
 /** v2.3.0: 预设中的选项值 */
 export type PresetOptionValue =
   | string // select / switch / folder / textarea
-  | string[] // checkbox / ordered_checkbox（按顺序选中的 case）/ file_list / folder_list
+  | string[] // checkbox / ordered_checkbox（按顺序选中的 case）/ file_list / folder_list / path_list
   | Record<string, string>; // input
 
 /** v2.3.0: 预设配置项 */

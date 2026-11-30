@@ -16,6 +16,7 @@ import type {
   InputItem,
   OptionDefinition,
   FolderListOption,
+  PathListOption,
 } from '@/types/interface';
 import { findMxuOptionByKey } from '@/types/specialTasks';
 import clsx from 'clsx';
@@ -595,6 +596,167 @@ function FolderListEditor({
               </div>
             );
           })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
+// PathListEditor — path_list option: folders and single files in one list.
+// "Add folders…" / "Add files…" (files limited to the option's file_extensions);
+// each row is a FolderInput, its "Browse…" opens the picker that fits the row.
+// ============================================================================
+
+/** True if `entry` names a file with one of `exts` (extensions without the dot). */
+function isFileEntry(entry: string, exts: string[]): boolean {
+  const name = entry.replace(/\\/g, '/').split('/').pop() ?? '';
+  const dot = name.lastIndexOf('.');
+  return dot > 0 && exts.includes(name.slice(dot + 1).toLowerCase());
+}
+
+function PathListEditor({
+  optionDef,
+  paths,
+  onChange,
+  disabled,
+  header,
+}: {
+  optionDef: PathListOption;
+  paths: string[];
+  onChange: (paths: string[]) => void;
+  disabled?: boolean;
+  header: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const exts = (optionDef.file_extensions ?? []).map((e) => e.replace(/^\./, '').toLowerCase());
+
+  const pick = async (directory: boolean, multiple: boolean): Promise<string[]> => {
+    try {
+      const { open } = await import('@tauri-apps/plugin-dialog');
+      const selected = await open({
+        directory,
+        multiple,
+        filters:
+          !directory && exts.length
+            ? [{ name: exts.map((e) => e.toUpperCase()).join(', '), extensions: exts }]
+            : undefined,
+      });
+      return (Array.isArray(selected) ? selected : selected ? [selected] : []) as string[];
+    } catch {
+      return []; // cancelled
+    }
+  };
+
+  const addPicked = (picked: string[]) => {
+    const fresh = picked.filter((p, i) => !paths.includes(p) && picked.indexOf(p) === i);
+    if (fresh.length) onChange([...paths, ...fresh]);
+  };
+
+  const setRow = (index: number, value: string) =>
+    onChange(paths.map((p, i) => (i === index ? value : p)));
+
+  const handleBrowseRow = async (index: number) => {
+    if (disabled) return;
+    const [picked] = await pick(!isFileEntry(paths[index], exts), false);
+    if (picked) setRow(index, picked);
+  };
+
+  const handleShowInExplorer = async (entry: string) => {
+    // A file row opens the folder it is in rather than launching the file itself.
+    const target = isFileEntry(entry, exts) ? entry.replace(/[\\/][^\\/]*$/, '') : entry;
+    if (!target) return;
+    try {
+      const { invoke } = await import('@tauri-apps/api/core');
+      await invoke('open_file', { filePath: target });
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const addBtn =
+    'px-2.5 py-1 rounded-md bg-accent text-white text-xs font-medium hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">{header}</div>
+        <div className="flex gap-1.5 flex-shrink-0">
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={async () => {
+              if (!disabled) addPicked(await pick(true, true));
+            }}
+            className={addBtn}
+          >
+            {t('options.pathList.addFolders', 'Add folders…')}
+          </button>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={async () => {
+              if (!disabled) addPicked(await pick(false, true));
+            }}
+            className={addBtn}
+          >
+            {t('options.pathList.addFiles', 'Add files…')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (!disabled) onChange([]);
+            }}
+            disabled={disabled || paths.length === 0}
+            className="px-2.5 py-1 rounded-md bg-bg-tertiary border border-border text-xs text-text-secondary hover:bg-bg-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {t('options.pathList.clearAll', 'Clear All')}
+          </button>
+        </div>
+      </div>
+      {paths.length === 0 ? (
+        <div className="py-3 text-center text-sm text-text-muted rounded-md border border-dashed border-border">
+          {t('options.pathList.empty', 'No folders or files added yet')}
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          {paths.map((entry, index) => (
+            <div key={index} className="flex items-center gap-1.5">
+              <div className="flex-1 min-w-0">
+                <FolderInput
+                  value={entry}
+                  onChange={(v) => setRow(index, v)}
+                  placeholder={t('options.pathList.placeholder', 'Select a folder or file…')}
+                  disabled={disabled}
+                  title={entry || undefined}
+                  menuItems={[
+                    {
+                      label: t('options.folder.showInExplorer', 'Show in Explorer'),
+                      disabled: !entry,
+                      onClick: () => handleShowInExplorer(entry),
+                    },
+                    {
+                      label: t('options.folder.browse', 'Browse…'),
+                      disabled,
+                      onClick: () => handleBrowseRow(index),
+                    },
+                  ]}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!disabled) onChange(paths.filter((_, i) => i !== index));
+                }}
+                disabled={disabled}
+                className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-md text-text-muted hover:text-error hover:bg-error/10 transition-colors text-sm disabled:opacity-50 disabled:pointer-events-none"
+                aria-label={t('options.pathList.remove', 'Remove')}
+                title={t('options.pathList.remove', 'Remove')}
+              >
+                ✕
+              </button>
+            </div>
+          ))}
         </div>
       )}
     </div>
@@ -1301,6 +1463,35 @@ export function OptionEditor({
           gameFolderLabel={gameFolderLabel}
           onChange={(paths) =>
             setTaskOptionValue(instanceId, taskId, optionKey, { type: 'folder_list', paths })
+          }
+          header={
+            <>
+              <OptionLabel label={optionLabel} icon={optionDef.icon} basePath={basePath} />
+              <OptionDescription
+                description={optionDescription}
+                basePath={basePath}
+                translations={translations}
+              />
+            </>
+          }
+        />
+      </div>
+    );
+  }
+
+  // ── PathList 类型 ─────────────────────────────────────────────────────────
+  if (optionDef.type === 'path_list') {
+    const listPaths: string[] =
+      value?.type === 'path_list' ? value.paths : (optionDef.default ?? []);
+
+    return (
+      <div className={clsx(depth > 0 && 'ml-4 pl-3 border-l-2 border-border')}>
+        <PathListEditor
+          optionDef={optionDef}
+          paths={listPaths}
+          disabled={disabled}
+          onChange={(paths) =>
+            setTaskOptionValue(instanceId, taskId, optionKey, { type: 'path_list', paths })
           }
           header={
             <>
