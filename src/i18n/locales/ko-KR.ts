@@ -649,6 +649,13 @@ export default {
       clearAll: '모두 지우기',
       empty: '추가된 파일이 없습니다',
     },
+    folderList: {
+      add: '추가…',
+      gameFolders: '게임 폴더',
+      clearAll: '모두 지우기',
+      empty: '추가된 폴더가 없습니다',
+      remove: '제거',
+    },
     gameFolder: {
       organizeLibrary: '라이브러리 정리…',
       organizeLibraryStarted: '라이브러리 정리를 여는 중…',

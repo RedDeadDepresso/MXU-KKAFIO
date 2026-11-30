@@ -38,6 +38,10 @@ export const createDefaultOptionValue = (optionDef: OptionDefinition): OptionVal
     return { type: 'file_list', paths: [...(optionDef.default ?? [])] };
   }
 
+  if (optionDef.type === 'folder_list') {
+    return { type: 'folder_list', paths: [...(optionDef.default ?? [])] };
+  }
+
   if (optionDef.type === 'textarea') {
     return { type: 'textarea', text: optionDef.default ?? '' };
   }
@@ -143,6 +147,10 @@ export const convertPresetOptionValue = (
 
   if (optDef.type === 'file_list' && Array.isArray(presetValue)) {
     return { type: 'file_list', paths: presetValue as string[] };
+  }
+
+  if (optDef.type === 'folder_list' && Array.isArray(presetValue)) {
+    return { type: 'folder_list', paths: presetValue as string[] };
   }
 
   return null;

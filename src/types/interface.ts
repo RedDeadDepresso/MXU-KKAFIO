@@ -147,6 +147,33 @@ export interface FileListOption {
   default?: string[];
 }
 
+/**
+ * A game folder the user can add to a folder_list with one click. `name` is a constant
+ * token (e.g. "$game:charaFemale") that the CLI resolves against the current game path
+ * when a task runs, so the saved setting keeps working when the game path changes.
+ */
+export interface GameFolderItem {
+  name: string;
+  label?: string;
+  description?: string;
+  icon?: string;
+}
+
+/**
+ * Multi-folder list — every row is a folder input (text field, "⋯" menu, remove button).
+ * Rows are either real paths or game folder tokens from `game_folders`.
+ */
+export interface FolderListOption {
+  type: 'folder_list';
+  label?: string;
+  description?: string;
+  icon?: string;
+  name: string;
+  default?: string[];
+  /** Offered in the "Game folders" dropdown next to the Add button */
+  game_folders?: GameFolderItem[];
+}
+
 /** Large text area — renders a resizable textarea. */
 export interface TextAreaOption {
   type: 'textarea';
@@ -166,6 +193,7 @@ export type OptionDefinition =
   | InputOption
   | FolderOption
   | FileListOption
+  | FolderListOption
   | TextAreaOption;
 
 // 运行时状态类型
@@ -208,6 +236,11 @@ export type OptionValue =
     }
   | {
       type: 'file_list';
+      paths: string[];
+    }
+  | {
+      type: 'folder_list';
+      /** Real folder paths and/or game folder tokens ("$game:...") */
       paths: string[];
     }
   | {
@@ -260,7 +293,7 @@ export interface PresetTaskItem {
 /** v2.3.0: 预设中的选项值 */
 export type PresetOptionValue =
   | string // select / switch / folder / textarea
-  | string[] // checkbox / ordered_checkbox（按顺序选中的 case）/ file_list
+  | string[] // checkbox / ordered_checkbox（按顺序选中的 case）/ file_list / folder_list
   | Record<string, string>; // input
 
 /** v2.3.0: 预设配置项 */

@@ -653,6 +653,13 @@ export default {
       clearAll: 'すべてクリア',
       empty: 'ファイルはまだ追加されていません',
     },
+    folderList: {
+      add: '追加…',
+      gameFolders: 'ゲームフォルダー',
+      clearAll: 'すべてクリア',
+      empty: 'フォルダーがまだ追加されていません',
+      remove: '削除',
+    },
     gameFolder: {
       organizeLibrary: 'ライブラリを整理…',
       organizeLibraryStarted: 'ライブラリの整理を開いています…',

@@ -652,6 +652,13 @@ export default {
       clearAll: 'Clear All',
       empty: 'No files added yet',
     },
+    folderList: {
+      add: 'Add…',
+      gameFolders: 'Game folders',
+      clearAll: 'Clear All',
+      empty: 'No folders added yet',
+      remove: 'Remove',
+    },
     gameFolder: {
       organizeLibrary: 'Organize Library…',
       organizeLibraryStarted: 'Opening Organize Library…',

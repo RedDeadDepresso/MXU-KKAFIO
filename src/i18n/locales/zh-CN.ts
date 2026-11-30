@@ -639,6 +639,13 @@ export default {
       clearAll: '清空全部',
       empty: '尚未添加任何文件',
     },
+    folderList: {
+      add: '添加…',
+      gameFolders: '游戏文件夹',
+      clearAll: '全部清除',
+      empty: '尚未添加任何文件夹',
+      remove: '移除',
+    },
     gameFolder: {
       organizeLibrary: '整理资源库…',
       organizeLibraryStarted: '正在打开整理资源库…',

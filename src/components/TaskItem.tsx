@@ -433,6 +433,7 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
       } else if (
         optionDef.type === 'folder' ||
         optionDef.type === 'file_list' ||
+        optionDef.type === 'folder_list' ||
         optionDef.type === 'textarea'
       ) {
         // These types have no case-based preview — skip or show a simple value
@@ -443,7 +444,10 @@ export function TaskItem({ instanceId, task }: TaskItemProps) {
             value: optionValue.path.split(/[\\/]/).pop() ?? optionValue.path,
             type: 'select',
           });
-        } else if (optionDef.type === 'file_list' && optionValue?.type === 'file_list') {
+        } else if (
+          (optionDef.type === 'file_list' && optionValue?.type === 'file_list') ||
+          (optionDef.type === 'folder_list' && optionValue?.type === 'folder_list')
+        ) {
           previews.push({
             key: optionKey,
             label: optionLabel,

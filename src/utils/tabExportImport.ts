@@ -28,6 +28,7 @@ type WireOptionValue =
   | { t: 'in'; v: Record<string, string> } // input:     values
   | { t: 'fo'; v: string } // folder:    path
   | { t: 'fl'; v: string[] } // file_list: paths
+  | { t: 'fd'; v: string[] } // folder_list: paths / game folder tokens
   | { t: 'ta'; v: string }; // textarea:  text
 
 interface WireTask {
@@ -72,6 +73,8 @@ function encodeOptionValue(v: OptionValue): WireOptionValue {
       return { t: 'fo', v: v.path };
     case 'file_list':
       return { t: 'fl', v: v.paths };
+    case 'folder_list':
+      return { t: 'fd', v: v.paths };
     case 'textarea':
       return { t: 'ta', v: v.text };
     default:
@@ -136,6 +139,8 @@ function decodeOptionValue(w: WireOptionValue): OptionValue {
       return { type: 'folder', path: typeof w.v === 'string' ? w.v : '' };
     case 'fl':
       return { type: 'file_list', paths: Array.isArray(w.v) ? w.v : [] };
+    case 'fd':
+      return { type: 'folder_list', paths: Array.isArray(w.v) ? w.v : [] };
     case 'ta':
       return { type: 'textarea', text: typeof w.v === 'string' ? w.v : '' };
     default:

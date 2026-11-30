@@ -655,6 +655,13 @@ export default {
       clearAll: 'Очистить всё',
       empty: 'Файлы ещё не добавлены',
     },
+    folderList: {
+      add: 'Добавить…',
+      gameFolders: 'Папки игры',
+      clearAll: 'Очистить всё',
+      empty: 'Папки ещё не добавлены',
+      remove: 'Удалить',
+    },
     gameFolder: {
       organizeLibrary: 'Упорядочить библиотеку…',
       organizeLibraryStarted: 'Открывается упорядочивание библиотеки…',

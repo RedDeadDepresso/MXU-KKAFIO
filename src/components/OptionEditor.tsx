@@ -1,8 +1,22 @@
-import { useState, useMemo, useEffect, useRef, useId, type KeyboardEvent } from 'react';
+import {
+  useState,
+  useMemo,
+  useEffect,
+  useRef,
+  useId,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/stores/appStore';
 import { loadIconAsDataUrl, useResolvedContent } from '@/services/contentResolver';
-import type { OptionValue, CaseItem, InputItem, OptionDefinition } from '@/types/interface';
+import type {
+  OptionValue,
+  CaseItem,
+  InputItem,
+  OptionDefinition,
+  FolderListOption,
+} from '@/types/interface';
 import { findMxuOptionByKey } from '@/types/specialTasks';
 import clsx from 'clsx';
 import {
@@ -34,6 +48,8 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { getInterfaceLangKey } from '@/i18n';
 import { findSwitchCase, resolveOrderedCheckbox } from '@/utils/optionHelpers';
+import { isGameFolderToken, resolveGameFolderToken } from '@/utils/gameFolders';
+import { resolveGameSettings } from '@/utils/gameSettings';
 import { SwitchButton, TextInput, FileInput, TimeInput } from './FormControls';
 import { Tooltip } from './ui/Tooltip';
 import { toast } from 'sonner';
@@ -253,12 +269,17 @@ function FolderInput({
   placeholder,
   disabled,
   menuItems,
+  readOnly,
+  title,
 }: {
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
   disabled?: boolean;
   menuItems: FolderMenuItem[];
+  /** Shows the value but doesn't let it be typed over (game folder rows) */
+  readOnly?: boolean;
+  title?: string;
 }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -280,7 +301,12 @@ function FolderInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         disabled={disabled}
-        className="flex-1 min-w-0 px-3 py-1.5 rounded-md bg-bg-primary border border-border text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-accent disabled:opacity-50 disabled:cursor-not-allowed font-mono"
+        readOnly={readOnly}
+        title={title}
+        className={clsx(
+          'flex-1 min-w-0 px-3 py-1.5 rounded-md border text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-accent disabled:opacity-50 disabled:cursor-not-allowed',
+          readOnly ? 'bg-accent/10 border-accent/40 cursor-default' : 'bg-bg-primary border-border font-mono',
+        )}
       />
       <div className="relative flex-shrink-0" ref={menuRef}>
         <button
@@ -374,6 +400,203 @@ function ClearFolderDialog({
           {t('options.folder.clearConfirmBtn', 'Send to Bin')}
         </button>
       </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// FolderListEditor — folder_list option: rows of FolderInput + remove button,
+// "Add…" (pick folders) and a "Game folders" dropdown that adds constant game folder tokens
+// ============================================================================
+
+function FolderListEditor({
+  instanceId,
+  optionDef,
+  paths,
+  onChange,
+  disabled,
+  header,
+  gameFolderLabel,
+}: {
+  instanceId: string;
+  optionDef: FolderListOption;
+  paths: string[];
+  onChange: (paths: string[]) => void;
+  disabled?: boolean;
+  header: ReactNode;
+  /** Resolves a game folder item's label (already translated) */
+  gameFolderLabel: (token: string) => string;
+}) {
+  const { t } = useTranslation();
+  const instances = useAppStore((s) => s.instances);
+  const gamePath = resolveGameSettings(instances, instanceId).path;
+  const gameFolders = optionDef.game_folders ?? [];
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handler = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [menuOpen]);
+
+  const pickFolders = async (multiple: boolean): Promise<string[]> => {
+    try {
+      const { open } = await import('@tauri-apps/plugin-dialog');
+      const selected = await open({ directory: true, multiple });
+      return (Array.isArray(selected) ? selected : selected ? [selected] : []) as string[];
+    } catch {
+      return []; // cancelled
+    }
+  };
+
+  const handleAdd = async () => {
+    if (disabled) return;
+    const picked = await pickFolders(true);
+    const fresh = picked.filter((p, i) => !paths.includes(p) && picked.indexOf(p) === i);
+    if (fresh.length) onChange([...paths, ...fresh]);
+  };
+
+  const setRow = (index: number, value: string) =>
+    onChange(paths.map((p, i) => (i === index ? value : p)));
+
+  const handleBrowseRow = async (index: number) => {
+    if (disabled) return;
+    const [picked] = await pickFolders(false);
+    if (picked) setRow(index, picked);
+  };
+
+  const handleShowInExplorer = async (entry: string) => {
+    const target = isGameFolderToken(entry) ? resolveGameFolderToken(entry, gamePath) : entry;
+    if (!target) return;
+    try {
+      const { invoke } = await import('@tauri-apps/api/core');
+      await invoke('open_file', { filePath: target });
+    } catch {
+      /* ignore */
+    }
+  };
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">{header}</div>
+        <div className="flex gap-1.5 flex-shrink-0">
+          <button
+            type="button"
+            onClick={handleAdd}
+            disabled={disabled}
+            className="px-2.5 py-1 rounded-md bg-accent text-white text-xs font-medium hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {t('options.folderList.add', 'Add…')}
+          </button>
+          {gameFolders.length > 0 && (
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((o) => !o)}
+                disabled={disabled}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-bg-tertiary border border-border text-xs text-text-secondary hover:bg-bg-hover hover:text-text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed select-none"
+              >
+                {t('options.folderList.gameFolders', 'Game folders')}
+                <ChevronDown className="w-3 h-3" />
+              </button>
+              {menuOpen && (
+                <div className="absolute right-0 mt-1 z-50 min-w-[170px] py-1 rounded-lg border border-border bg-bg-secondary shadow-lg">
+                  {gameFolders.map((item) => {
+                    const added = paths.includes(item.name);
+                    return (
+                      <button
+                        key={item.name}
+                        type="button"
+                        disabled={added}
+                        onClick={() => {
+                          setMenuOpen(false);
+                          onChange([...paths, item.name]);
+                        }}
+                        className={clsx(
+                          'w-full flex items-center justify-between gap-3 text-left px-3 py-1.5 text-sm transition-colors',
+                          added
+                            ? 'text-text-muted cursor-not-allowed'
+                            : 'text-text-primary hover:bg-bg-hover',
+                        )}
+                      >
+                        <span>{gameFolderLabel(item.name)}</span>
+                        {added && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              if (!disabled) onChange([]);
+            }}
+            disabled={disabled || paths.length === 0}
+            className="px-2.5 py-1 rounded-md bg-bg-tertiary border border-border text-xs text-text-secondary hover:bg-bg-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {t('options.folderList.clearAll', 'Clear All')}
+          </button>
+        </div>
+      </div>
+      {paths.length === 0 ? (
+        <div className="py-3 text-center text-sm text-text-muted rounded-md border border-dashed border-border">
+          {t('options.folderList.empty', 'No folders added yet')}
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          {paths.map((entry, index) => {
+            const isToken = isGameFolderToken(entry);
+            const resolved = isToken ? resolveGameFolderToken(entry, gamePath) : entry;
+            return (
+              <div key={index} className="flex items-center gap-1.5">
+                <div className="flex-1 min-w-0">
+                  <FolderInput
+                    value={isToken ? gameFolderLabel(entry) : entry}
+                    onChange={(v) => setRow(index, v)}
+                    placeholder={t('options.folder.placeholder', 'Select a folder…')}
+                    disabled={disabled}
+                    readOnly={isToken}
+                    title={resolved || undefined}
+                    menuItems={[
+                      {
+                        label: t('options.folder.showInExplorer', 'Show in Explorer'),
+                        disabled: !resolved,
+                        onClick: () => handleShowInExplorer(entry),
+                      },
+                      {
+                        label: t('options.folder.browse', 'Browse…'),
+                        disabled,
+                        onClick: () => handleBrowseRow(index),
+                      },
+                    ]}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!disabled) onChange(paths.filter((_, i) => i !== index));
+                  }}
+                  disabled={disabled}
+                  className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-md text-text-muted hover:text-error hover:bg-error/10 transition-colors text-sm disabled:opacity-50 disabled:pointer-events-none"
+                  aria-label={t('options.folderList.remove', 'Remove')}
+                  title={t('options.folderList.remove', 'Remove')}
+                >
+                  ✕
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -1055,6 +1278,41 @@ export function OptionEditor({
             ))}
           </div>
         )}
+      </div>
+    );
+  }
+
+  // ── FolderList 类型 ───────────────────────────────────────────────────────
+  if (optionDef.type === 'folder_list') {
+    const folderPaths: string[] =
+      value?.type === 'folder_list' ? value.paths : (optionDef.default ?? []);
+    const gameFolderLabel = (token: string) => {
+      const item = optionDef.game_folders?.find((g) => g.name === token);
+      return resolveI18nText(item?.label, langKey) || token;
+    };
+
+    return (
+      <div className={clsx(depth > 0 && 'ml-4 pl-3 border-l-2 border-border')}>
+        <FolderListEditor
+          instanceId={instanceId}
+          optionDef={optionDef}
+          paths={folderPaths}
+          disabled={disabled}
+          gameFolderLabel={gameFolderLabel}
+          onChange={(paths) =>
+            setTaskOptionValue(instanceId, taskId, optionKey, { type: 'folder_list', paths })
+          }
+          header={
+            <>
+              <OptionLabel label={optionLabel} icon={optionDef.icon} basePath={basePath} />
+              <OptionDescription
+                description={optionDescription}
+                basePath={basePath}
+                translations={translations}
+              />
+            </>
+          }
+        />
       </div>
     );
   }
