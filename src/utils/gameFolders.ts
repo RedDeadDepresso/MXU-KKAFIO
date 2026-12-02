@@ -1,5 +1,5 @@
 /**
- * Game folder tokens used by folder_list options (e.g. Filter Duplicate Contents).
+ * Game folder tokens used by folder_list / path_list options (e.g. Filter Duplicate Contents).
  *
  * A row holding "$game:charaFemale" instead of a real path is resolved by the CLI against
  * the game path at run time, so the saved setting survives a change of game path.

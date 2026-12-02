@@ -660,6 +660,7 @@ export default {
       remove: 'Remove',
     },
     pathList: {
+      gameFolders: 'Game folders',
       addFolders: 'Add folders…',
       addFiles: 'Add files…',
       clearAll: 'Clear All',

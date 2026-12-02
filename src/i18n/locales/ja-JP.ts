@@ -661,6 +661,7 @@ export default {
       remove: '削除',
     },
     pathList: {
+      gameFolders: 'ゲームフォルダー',
       addFolders: 'フォルダを追加…',
       addFiles: 'ファイルを追加…',
       clearAll: 'すべてクリア',

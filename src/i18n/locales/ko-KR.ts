@@ -657,6 +657,7 @@ export default {
       remove: '제거',
     },
     pathList: {
+      gameFolders: '게임 폴더',
       addFolders: '폴더 추가…',
       addFiles: '파일 추가…',
       clearAll: '모두 지우기',

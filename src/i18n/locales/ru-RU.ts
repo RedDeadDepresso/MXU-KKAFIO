@@ -663,6 +663,7 @@ export default {
       remove: 'Удалить',
     },
     pathList: {
+      gameFolders: 'Папки игры',
       addFolders: 'Добавить папки…',
       addFiles: 'Добавить файлы…',
       clearAll: 'Очистить всё',

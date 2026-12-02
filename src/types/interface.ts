@@ -148,7 +148,7 @@ export interface FileListOption {
 }
 
 /**
- * A game folder the user can add to a folder_list with one click. `name` is a constant
+ * A game folder the user can add to a folder_list / path_list with one click. `name` is a constant
  * token (e.g. "$game:charaFemale") that the CLI resolves against the current game path
  * when a task runs, so the saved setting keeps working when the game path changes.
  */
@@ -188,6 +188,8 @@ export interface PathListOption {
   /** Extensions (without the dot) a single file row may have, e.g. ["png"] */
   file_extensions?: string[];
   default?: string[];
+  /** Offered in the "Game folders" dropdown next to the Add buttons (same as folder_list) */
+  game_folders?: GameFolderItem[];
 }
 
 /** Large text area — renders a resizable textarea. */
@@ -262,7 +264,7 @@ export type OptionValue =
     }
   | {
       type: 'path_list';
-      /** Folder paths and/or single file paths */
+      /** Folder paths, single file paths and/or game folder tokens ("$game:...") */
       paths: string[];
     }
   | {

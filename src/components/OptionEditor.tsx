@@ -306,7 +306,9 @@ function FolderInput({
         title={title}
         className={clsx(
           'flex-1 min-w-0 px-3 py-1.5 rounded-md border text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-accent disabled:opacity-50 disabled:cursor-not-allowed',
-          readOnly ? 'bg-accent/10 border-accent/40 cursor-default' : 'bg-bg-primary border-border font-mono',
+          readOnly
+            ? 'bg-accent/10 border-accent/40 cursor-default'
+            : 'bg-bg-primary border-border font-mono',
         )}
       />
       <div className="relative flex-shrink-0" ref={menuRef}>
@@ -603,7 +605,8 @@ function FolderListEditor({
 }
 
 // ============================================================================
-// PathListEditor — path_list option: folders and single files in one list.
+// PathListEditor — path_list option: folders and single files in one list, plus an optional
+// "Game folders" dropdown (game_folders) that adds constant game folder tokens like folder_list.
 // "Add folders…" / "Add files…" (files limited to the option's file_extensions);
 // each row is a FolderInput, its "Browse…" opens the picker that fits the row.
 // ============================================================================
@@ -616,19 +619,39 @@ function isFileEntry(entry: string, exts: string[]): boolean {
 }
 
 function PathListEditor({
+  instanceId,
   optionDef,
   paths,
   onChange,
   disabled,
   header,
+  gameFolderLabel,
 }: {
+  instanceId: string;
   optionDef: PathListOption;
   paths: string[];
   onChange: (paths: string[]) => void;
   disabled?: boolean;
   header: ReactNode;
+  /** Resolves a game folder item's label (already translated) */
+  gameFolderLabel: (token: string) => string;
 }) {
   const { t } = useTranslation();
+  const instances = useAppStore((s) => s.instances);
+  const gamePath = resolveGameSettings(instances, instanceId).path;
+  const gameFolders = optionDef.game_folders ?? [];
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handler = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [menuOpen]);
+
   const exts = (optionDef.file_extensions ?? []).map((e) => e.replace(/^\./, '').toLowerCase());
 
   const pick = async (directory: boolean, multiple: boolean): Promise<string[]> => {
@@ -663,8 +686,13 @@ function PathListEditor({
   };
 
   const handleShowInExplorer = async (entry: string) => {
-    // A file row opens the folder it is in rather than launching the file itself.
-    const target = isFileEntry(entry, exts) ? entry.replace(/[\\/][^\\/]*$/, '') : entry;
+    // A game folder token resolves against the game path; a file row opens the folder it is
+    // in rather than launching the file itself.
+    const target = isGameFolderToken(entry)
+      ? resolveGameFolderToken(entry, gamePath)
+      : isFileEntry(entry, exts)
+        ? entry.replace(/[\\/][^\\/]*$/, '')
+        : entry;
     if (!target) return;
     try {
       const { invoke } = await import('@tauri-apps/api/core');
@@ -702,6 +730,48 @@ function PathListEditor({
           >
             {t('options.pathList.addFiles', 'Add files…')}
           </button>
+          {gameFolders.length > 0 && (
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((o) => !o)}
+                disabled={disabled}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-bg-tertiary border border-border text-xs text-text-secondary hover:bg-bg-hover hover:text-text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed select-none"
+              >
+                {t('options.pathList.gameFolders', 'Game folders')}
+                <ChevronDown className="w-3 h-3" />
+              </button>
+              {menuOpen && (
+                <div className="absolute right-0 mt-1 z-50 min-w-[170px] py-1 rounded-lg border border-border bg-bg-secondary shadow-lg">
+                  {gameFolders.map((item) => {
+                    const added = paths.includes(item.name);
+                    return (
+                      <button
+                        key={item.name}
+                        type="button"
+                        disabled={added}
+                        onClick={() => {
+                          setMenuOpen(false);
+                          onChange([...paths, item.name]);
+                        }}
+                        className={clsx(
+                          'w-full flex items-center justify-between gap-3 text-left px-3 py-1.5 text-sm transition-colors',
+                          added
+                            ? 'text-text-muted cursor-not-allowed'
+                            : 'text-text-primary hover:bg-bg-hover',
+                        )}
+                      >
+                        <span>{gameFolderLabel(item.name)}</span>
+                        {added && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -720,43 +790,48 @@ function PathListEditor({
         </div>
       ) : (
         <div className="space-y-1.5">
-          {paths.map((entry, index) => (
-            <div key={index} className="flex items-center gap-1.5">
-              <div className="flex-1 min-w-0">
-                <FolderInput
-                  value={entry}
-                  onChange={(v) => setRow(index, v)}
-                  placeholder={t('options.pathList.placeholder', 'Select a folder or file…')}
+          {paths.map((entry, index) => {
+            const isToken = isGameFolderToken(entry);
+            const resolved = isToken ? resolveGameFolderToken(entry, gamePath) : entry;
+            return (
+              <div key={index} className="flex items-center gap-1.5">
+                <div className="flex-1 min-w-0">
+                  <FolderInput
+                    value={isToken ? gameFolderLabel(entry) : entry}
+                    onChange={(v) => setRow(index, v)}
+                    placeholder={t('options.pathList.placeholder', 'Select a folder or file…')}
+                    disabled={disabled}
+                    readOnly={isToken}
+                    title={resolved || undefined}
+                    menuItems={[
+                      {
+                        label: t('options.folder.showInExplorer', 'Show in Explorer'),
+                        disabled: !resolved,
+                        onClick: () => handleShowInExplorer(entry),
+                      },
+                      {
+                        label: t('options.folder.browse', 'Browse…'),
+                        disabled,
+                        onClick: () => handleBrowseRow(index),
+                      },
+                    ]}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!disabled) onChange(paths.filter((_, i) => i !== index));
+                  }}
                   disabled={disabled}
-                  title={entry || undefined}
-                  menuItems={[
-                    {
-                      label: t('options.folder.showInExplorer', 'Show in Explorer'),
-                      disabled: !entry,
-                      onClick: () => handleShowInExplorer(entry),
-                    },
-                    {
-                      label: t('options.folder.browse', 'Browse…'),
-                      disabled,
-                      onClick: () => handleBrowseRow(index),
-                    },
-                  ]}
-                />
+                  className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-md text-text-muted hover:text-error hover:bg-error/10 transition-colors text-sm disabled:opacity-50 disabled:pointer-events-none"
+                  aria-label={t('options.pathList.remove', 'Remove')}
+                  title={t('options.pathList.remove', 'Remove')}
+                >
+                  ✕
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!disabled) onChange(paths.filter((_, i) => i !== index));
-                }}
-                disabled={disabled}
-                className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-md text-text-muted hover:text-error hover:bg-error/10 transition-colors text-sm disabled:opacity-50 disabled:pointer-events-none"
-                aria-label={t('options.pathList.remove', 'Remove')}
-                title={t('options.pathList.remove', 'Remove')}
-              >
-                ✕
-              </button>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
@@ -1487,9 +1562,14 @@ export function OptionEditor({
     return (
       <div className={clsx(depth > 0 && 'ml-4 pl-3 border-l-2 border-border')}>
         <PathListEditor
+          instanceId={instanceId}
           optionDef={optionDef}
           paths={listPaths}
           disabled={disabled}
+          gameFolderLabel={(token) => {
+            const item = optionDef.game_folders?.find((g) => g.name === token);
+            return resolveI18nText(item?.label, langKey) || token;
+          }}
           onChange={(paths) =>
             setTaskOptionValue(instanceId, taskId, optionKey, { type: 'path_list', paths })
           }

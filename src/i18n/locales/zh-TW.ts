@@ -647,6 +647,7 @@ export default {
       remove: '移除',
     },
     pathList: {
+      gameFolders: '遊戲資料夾',
       addFolders: '新增資料夾…',
       addFiles: '新增檔案…',
       clearAll: '全部清除',
